@@ -1,10 +1,10 @@
 ---
 title: JSON Schema
-docname: draft-wright-httpapi-jsonschema-latest
+docname: draft-dusseault-json-schema
 category: exp
 ipr: none
-stream: independent
-workgroup: "HTTP APIs"
+area: ART
+workgroup: JSON
 keyword:
   - Internet-Draft
   - JSON
