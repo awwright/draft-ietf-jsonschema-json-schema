@@ -436,6 +436,8 @@ The property names of the input may only be one of the.
 
 ### "dependentRequired"
 
+TODO - section needs description and definition
+
 ### "objectFormat"
 
 The value of this keyword MUST identify a format (NCName or URI).
@@ -446,8 +448,11 @@ No values are builtin.
 
 ### "dependentSchemas"
 
+TODO - section needs description and definition
+
 ### "propertyDependencies"
 
+TODO - section needs description and definition
 
 ## Array Validation
 
@@ -455,7 +460,11 @@ Array validation keywords only reject inputs that are arrays.
 
 ### "items"
 
+TODO - section needs description and definition
+
 ### "prefixItems"
+
+TODO - section needs description and definition
 
 ### "maxItems"
 
