@@ -11,7 +11,12 @@ keyword:
 stand_alone: yes
 pi: [toc, sortrefs, symrefs]
 
+
 author:
+ -
+    title: Editor
+    name: Lisa Dusseault
+    email: lisa@rtfm.com
  -
     ins: A. Wright
     name: Austin Wright
