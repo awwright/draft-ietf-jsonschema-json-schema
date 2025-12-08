@@ -39,7 +39,7 @@ the document.
 
 ...
 
-JSON Pointer (<xref target="RFC6901">RFC 6901</xref>) is a syntax for specifying
+JSON Pointer ({{!RFC6901}}) is a syntax for specifying
 locations in a JSON document, starting from the document root.  This
 document defines a related syntax allowing identification of relative locations
 from within the document.
@@ -48,15 +48,14 @@ from within the document.
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD",
 "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be
-interpreted as described in <xref target="RFC2119">RFC 2119</xref>.
+interpreted as described in {{!RFC2119}}.
 
 # Syntax
 
-A Relative JSON Pointer is a Unicode string in UTF-8 encoding (see RFC 8259,
-<xref target="RFC8259">Section 8</xref>), comprising a non-negative integer,
+A Relative JSON Pointer is a Unicode string in UTF-8 encoding (see {{?RFC8259, Section 8}}), comprising a non-negative integer,
 an optional index adjustment consisting of '+' (%x2B) or '-' (%x2D) followed
 by a positive integer, followed by either a '#' (%x23) character or
-a JSON Pointer (<xref target="RFC6901">RFC 6901</xref>).
+a JSON Pointer ({{!RFC6901}}).
 
 The separation between the integer prefix (with optional adjustment)
 and the JSON Pointer will
@@ -112,7 +111,7 @@ and decimal sequence:
 
 If the remainder of the Relative JSON Pointer is a JSON Pointer, then
 evaluation proceeds as per
-<xref target="RFC6901">RFC 6901, Section 5</xref>
+{{!RFC6901, Section 5}}
 with the modification that the initial reference
 being used is the reference currently being held (which may not be
 root of the document).
@@ -131,7 +130,7 @@ character '#'), the final result is determined as follows:
 
 The concerns surrounding JSON String representation of a Relative
 JSON Pointer are identical to those laid out in
-<xref target="RFC6901">RFC 6901, Section 5</xref>.
+{{!RFC6901, Section 5}}.
 
 ## Examples
 
@@ -200,7 +199,7 @@ syntax does not imply that the other syntax is also acceptable.
 # Acknowledgements
 
 The language and structure of this specification are based heavily on
-<xref target="RFC6901"/>, sometimes quoting it outright.
+{{!RFC6901}}, sometimes quoting it outright.
 
 This draft remains primarily as written and published by Geraint Luff,
 with only minor subsequent alterations under new editorship.
@@ -226,15 +225,6 @@ programming languages that use NUL to mark the end of a string.
 This document has no IANA actions.
 
 --- back
-
-        <references title="Normative References">
-            &RFC2119;
-            &RFC6901;
-        </references>
-
-        <references title="Informative References">
-            &RFC8259;
-        </references>
 
 # ChangeLog
 
