@@ -1,6 +1,6 @@
 ---
 title: JSON Schema
-docname: draft-hha-json-schema-latest
+docname: draft-dusseault-json-schema-latest
 category: info
 ipr: none
 area: ART
