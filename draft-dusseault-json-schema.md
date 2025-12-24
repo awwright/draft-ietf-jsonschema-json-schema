@@ -2056,6 +2056,14 @@ This annotation affects the behavior of "unevaluatedProperties" in parent schema
 Omitting this keyword has the same assertion behavior as
 an empty schema.
 
+# A Vocabulary for Structural Validation
+
+# Vocabularies for Semantic Content With "format" {#format-vocab}
+
+# A Vocabulary for the Contents of String-Encoded Data {#content}
+
+# A Vocabulary for Basic Meta-Data Annotations
+
 # Output Formatting
 
 JSON Schema is defined to be platform-independent.  As such, to increase compatibility
