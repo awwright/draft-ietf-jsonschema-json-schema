@@ -2309,6 +2309,115 @@ Omitting this keyword has the same behavior as an empty object.
 
 # A Vocabulary for Basic Meta-Data Annotations
 
+These general-purpose annotation keywords provide commonly used information
+for documentation and user interface display purposes.  They are not intended
+to form a comprehensive set of features.  Rather, additional vocabularies
+can be defined for more complex annotation-based applications.
+
+Meta-schemas that do not use "$vocabulary" SHOULD be considered to
+require this vocabulary as if its URI were present with a value of true.
+
+The current URI for this vocabulary, known as the Meta-Data vocabulary, is:
+
+&lt;https://json-schema.org/draft/2020-12/vocab/meta-data&gt;.
+
+The current URI for the corresponding meta-schema is:
+
+[https://json-schema.org/draft/2020-12/meta/meta-data](https://json-schema.org/draft/2020-12/meta/meta-data).
+
+## "title" and "description"
+
+The value of both of these keywords MUST be a string.
+
+Both of these keywords can be used to decorate a user interface with
+information about the data produced by this user interface. A title will
+preferably be short, whereas a description will provide explanation about
+the purpose of the instance described by this schema.
+
+## "default"
+
+There are no restrictions placed on the value of this keyword.  When
+multiple occurrences of this keyword are applicable to a single
+sub-instance, implementations SHOULD remove duplicates.
+
+This keyword can be used to supply a default JSON value associated with a
+particular schema. It is RECOMMENDED that a default value be valid against
+the associated schema.
+
+## "deprecated"
+
+The value of this keyword MUST be a boolean.  When multiple occurrences
+of this keyword are applicable to a single sub-instance, applications
+SHOULD consider the instance location to be deprecated if any occurrence
+specifies a true value.
+
+If "deprecated" has a value of boolean true, it indicates that applications
+SHOULD refrain from usage of the declared property. It MAY mean the property
+is going to be removed in the future.
+
+A root schema containing "deprecated" with a value of true indicates that
+the entire resource being described MAY be removed in the future.
+
+The "deprecated" keyword applies to each instance location to which the
+schema object containing the keyword successfully applies.  This can
+result in scenarios where every array item or object property
+is deprecated even though the containing array or object is not.
+
+Omitting this keyword has the same behavior as a value of false.
+
+## "readOnly" and "writeOnly"
+
+The value of these keywords MUST be a boolean.  When multiple occurrences
+of these keywords are applicable to a single sub-instance, the resulting
+behavior SHOULD be as for a true value if any occurrence specifies a true value,
+and SHOULD be as for a false value otherwise.
+
+If "readOnly" has a value of boolean true, it indicates that the value
+of the instance is managed exclusively by the owning authority, and
+attempts by an application to modify the value of this property are
+expected to be ignored or rejected by that owning authority.
+
+An instance document that is marked as "readOnly" for the entire document
+MAY be ignored if sent to the owning authority, or MAY result in an
+error, at the authority's discretion.
+
+If "writeOnly" has a value of boolean true, it indicates that the value
+is never present when the instance is retrieved from the owning authority.
+It can be present when sent to the owning authority to update or create
+the document (or the resource it represents), but it will not be included
+in any updated or newly created version of the instance.
+
+An instance document that is marked as "writeOnly" for the entire document
+MAY be returned as a blank document of some sort, or MAY produce an error
+upon retrieval, or have the retrieval request ignored, at the authority's
+discretion.
+
+For example, "readOnly" would be used to mark a database-generated serial
+number as read-only, while "writeOnly" would be used to mark a password
+input field.
+
+These keywords can be used to assist in user interface instance generation.
+In particular, an application MAY choose to use a widget that hides
+input values as they are typed for write-only fields.
+
+Omitting these keywords has the same behavior as values of false.
+
+## "examples"
+
+The value of this keyword MUST be an array.
+There are no restrictions placed on the values within the array.
+When multiple occurrences of this keyword are applicable to a single
+sub-instance, implementations MUST provide a flat array of all
+values rather than an array of arrays.
+
+This keyword can be used to provide sample JSON values associated with a
+particular schema, for the purpose of illustrating usage.  It is
+RECOMMENDED that these values be valid against the associated schema.
+
+Implementations MAY use the value(s) of "default", if present, as
+an additional example.  If "examples" is absent, "default"
+MAY still be used in this manner.
+
 # Output Formatting
 
 JSON Schema is defined to be platform-independent.  As such, to increase compatibility
