@@ -61,141 +61,11 @@
         <keyword>validation</keyword>
 
         <abstract>
-            <t>
-                JSON Schema (application/schema+json) has several purposes, one of which is JSON
-                instance validation.
-                This document specifies a vocabulary for JSON Schema to describe the meaning of JSON
-                documents, provide hints for user interfaces working with JSON data, and to make
-                assertions about what a valid document must look like.
-            </t>
         </abstract>
 
-        <note title="Note to Readers">
-            <t>
-                The issues list for this draft can be found at
-                <eref target="https://github.com/json-schema-org/json-schema-spec/issues"/>.
-            </t>
-            <t>
-                For additional information, see <eref target="https://json-schema.org/"/>.
-            </t>
-            <t>
-                To provide feedback, use this issue tracker, the communication methods listed on the
-                homepage, or email the document editors.
-            </t>
-        </note>
     </front>
 
     <middle>
-        <section title="Introduction">
-            <t>
-                JSON Schema can be used to require that a given JSON document (an instance)
-                satisfies a certain number of criteria. These criteria are asserted by using
-                keywords described in this specification. In addition, a set of keywords
-                is also defined to assist in interactive user interface instance generation.
-            </t>
-            <t>
-                This specification will use the concepts, syntax, and terminology defined
-                by the <xref target="json-schema">JSON Schema core</xref> specification.
-            </t>
-        </section>
-
-        <section title="Conventions and Terminology">
-            <t>
-                <!-- The text in this section has been copied from the official boilerplate,
-                and should not be modified.-->
-
-                The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD",
-                "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be
-                interpreted as described in <xref target="RFC2119">RFC 2119</xref>.
-            </t>
-            <t>
-                This specification uses the term "container instance" to refer to both array and
-                object instances. It uses the term "children instances" to refer to array elements
-                or object member values.
-            </t>
-            <t>
-                Elements in an array value are said to be unique if no two elements of this array
-                are <xref target="json-schema">equal</xref>.
-            </t>
-        </section>
-
-        <section title="Overview">
-            <t>
-                JSON Schema validation asserts constraints on the structure of instance data.
-                An instance location that satisfies all asserted constraints is then
-                annotated with any keywords that contain non-assertion information,
-                such as descriptive metadata and usage hints.  If all locations within
-                the instance satisfy all asserted constraints, then the instance is
-                said to be valid against the schema.
-            </t>
-            <t>
-                Each schema object is independently evaluated against each instance location
-                to which it applies.  This greatly simplifies the implementation requirements
-                for validators by ensuring that they do not need to maintain state across
-                the document-wide validation process.
-            </t>
-            <t>
-                This specification defines a set of assertion keywords, as well as a small vocabulary
-                of metadata keywords that can be used to annotate the JSON instance with
-                useful information.  The <xref target="format" /> keyword is intended primarily
-                as an annotation, but can optionally be used as an assertion.  The
-                <xref target="content" /> keywords are annotations for working with documents
-                embedded as JSON strings.
-            </t>
-        </section>
-
-        <section title="Interoperability Considerations">
-
-            <section title="Validation of String Instances">
-                <t>
-                    It should be noted that the nul character (\u0000) is valid in a JSON string. An
-                    instance to validate may contain a string value with this character, regardless
-                    of the ability of the underlying programming language to deal with such data.
-                </t>
-            </section>
-
-            <section title="Validation of Numeric Instances">
-                <t>
-                    The JSON specification allows numbers with arbitrary precision, and JSON Schema
-                    does not add any such bounds.
-                    This means that numeric instances processed by JSON Schema can be arbitrarily large and/or
-                    have an arbitrarily long decimal part, regardless of the ability of the
-                    underlying programming language to deal with such data.
-                </t>
-            </section>
-
-            <section title="Regular Expressions" anchor="regexInterop">
-                <t>
-                    Keywords that use regular expressions, or constrain the instance value
-                    to be a regular expression, are subject to the interoperability
-                    considerations for regular expressions in the
-                    <xref target="json-schema">JSON Schema Core</xref> specification.
-                </t>
-            </section>
-
-        </section>
-
-        <section title="Meta-Schema" anchor="meta-schema">
-            <t>
-                The current URI for the default JSON Schema dialect meta-schema is
-                <eref target="https://json-schema.org/draft/2020-12/schema"/>.
-                For schema author convenience, this meta-schema describes a dialect
-                consisting of all vocabularies
-                defined in this specification and the JSON Schema Core specification,
-                as well as two former keywords which are reserved for a transitional period.
-                Individual vocabulary and vocabulary meta-schema URIs are given for
-                each section below.  Certain vocabularies are optional to support, which
-                is explained in detail in the relevant sections.
-            </t>
-            <t>
-                Updated vocabulary and meta-schema URIs MAY be published between
-                specification drafts in order to correct errors.  Implementations
-                SHOULD consider URIs dated after this specification draft and
-                before the next to indicate the same syntax and semantics
-                as those listed here.
-            </t>
-        </section>
-
         <section title="A Vocabulary for Structural Validation">
             <t>
                 Validation keywords in a schema impose requirements for successful validation of an
@@ -665,43 +535,7 @@
             </section>
         </section>
 
-        <section title="Security Considerations" anchor="security">
-            <t>
-                JSON Schema validation defines a vocabulary for JSON Schema core and concerns all
-                the security considerations listed there.
-            </t>
-            <t>
-                JSON Schema validation allows the use of Regular Expressions, which have numerous
-                different (often incompatible) implementations.
-                Some implementations allow the embedding of arbitrary code, which is outside the
-                scope of JSON Schema and MUST NOT be permitted.
-                Regular expressions can often also be crafted to be extremely expensive to compute
-                (with so-called "catastrophic backtracking"), resulting in a denial-of-service
-                attack.
-            </t>
-            <t>
-                Implementations that support validating or otherwise evaluating instance
-                string data based on "contentEncoding" and/or "contentMediaType" are at
-                risk of evaluating data in an unsafe way based on misleading information.
-                Applications can mitigate this risk by only performing such processing
-                when a relationship between the schema and instance is established
-                (e.g., they share the same authority).
-            </t>
-            <t>
-                Processing a media type or encoding is subject to the security considerations
-                of that media type or encoding.  For example, the security considerations
-                of <xref target="RFC4329">RFC 4329 Scripting Media Types</xref> apply when
-                processing JavaScript or ECMAScript encoded within a JSON string.
-            </t>
-        </section>
 
-        <!--
-        <section title="IANA Considerations">
-            <t>
-                This specification does not have any influence with regards to IANA.
-            </t>
-        </section>
-        -->
     </middle>
 
     <back>
@@ -814,33 +648,6 @@
                         for the conditional use of the "required" assertion keyword.
                     </t>
                 </list>
-            </t>
-        </section>
-
-        <section title="Acknowledgments">
-            <t>
-                Thanks to
-                Gary Court,
-                Francis Galiegue,
-                Kris Zyp,
-                and Geraint Luff
-                for their work on the initial drafts of JSON Schema.
-            </t>
-            <t>
-                Thanks to
-                Jason Desrosiers,
-                Daniel Perrett,
-                Erik Wilde,
-                Evgeny Poberezkin,
-                Brad Bowman,
-                Gowry Sankar,
-                Donald Pipowitch,
-                Dave Finlay,
-                Denis Laxalde,
-                Phil Sturgeon,
-                Shawn Silverman,
-                and Karen Etheridge
-                for their submissions and patches to the document.
             </t>
         </section>
 
