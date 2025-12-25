@@ -147,7 +147,7 @@ including media types with the "+json" structured syntax suffix.
 Among these, this specification defines the "application/schema-instance+json"
 media type which defines handling for fragments in the URI.
 
-### Instance Data Model
+### Instance Data Model {#data-model}
 
 JSON Schema interprets documents according to a data model. A JSON value
 interpreted according to this data model is called an "instance".
@@ -314,7 +314,7 @@ expectations.  In particular, in order to facilitate vocabulary use within
 non-public organizations, a vocabulary specification need not be published
 outside of its scope of use.
 
-### Meta-Schemas
+### Meta-Schemas {#meta-schema}
 
 A schema that itself describes a schema is called a meta-schema.
 Meta-schemas are used to validate JSON Schemas and specify which vocabularies
@@ -442,21 +442,7 @@ for floating point numbers than they do for integers.
 For consistency, integer JSON numbers SHOULD NOT be encoded with a fractional
 part.
 
-## Validation of Numeric Instances
-
-The JSON specification allows numbers with arbitrary precision, and JSON Schema
-does not add any such bounds.
-This means that numeric instances processed by JSON Schema can be arbitrarily large and/or
-have an arbitrarily long decimal part, regardless of the ability of the
-underlying programming language to deal with such data.
-
-## Validation of String Instances
-
-It should be noted that the nul character (\u0000) is valid in a JSON string. An
-instance to validate may contain a string value with this character, regardless
-of the ability of the underlying programming language to deal with such data.
-
-## Regular Expressions {#regex}
+## Regular Expressions {#regex-interop}
 
 Keywords MAY use regular expressions to express constraints, or constrain
 the instance value to be a regular expression.
@@ -2112,7 +2098,473 @@ an empty schema.
 
 # Vocabularies for Semantic Content With "format" {#format-vocab}
 
+## Foreword
+
+Structural validation alone may be insufficient to allow an application to correctly
+utilize certain values. The "format" annotation keyword is defined to allow schema
+authors to convey semantic information for a fixed subset of values which are
+accurately described by authoritative resources, be they RFCs or other external
+specifications.
+
+The value of this keyword is called a format attribute. It MUST be a string. A
+format attribute can generally only validate a given set of instance types. If
+the type of the instance to validate is not in this set, validation for this
+format attribute and instance SHOULD succeed.  All format attributes defined
+in this section apply to strings, but a format attribute can be specified
+to apply to any instance types defined in the data model defined in the
+[instance data model](#data-model).[^14]
+
+The current URI for this vocabulary, known as the Format-Annotation vocabulary, is:
+
+&lt;https://json-schema.org/draft/2020-12/vocab/format-annotation&gt;.
+
+The current URI for the corresponding meta-schema is:
+
+[https://json-schema.org/draft/2020-12/meta/format-annotation](https://json-schema.org/draft/2020-12/meta/format-annotation).
+
+Implementing support for this vocabulary is REQUIRED.
+
+In addition to the Format-Annotation vocabulary, a secondary vocabulary is available
+for custom meta-schemas that defines "format" as an assertion. The URI for the
+Format-Assertion vocabulary, is:
+
+&lt;https://json-schema.org/draft/2020-12/vocab/format-assertion&gt;.
+
+The current URI for the corresponding meta-schema is:
+
+[https://json-schema.org/draft/2020-12/meta/format-assertion](https://json-schema.org/draft/2020-12/meta/format-assertion).
+
+Implementing support for the Format-Assertion vocabulary is OPTIONAL.
+
+Specifying both the Format-Annotation and the Format-Assertion vocabularies is functionally
+equivalent to specifying only the Format-Assertion vocabulary since its requirements
+are a superset of the Format-Annotation vocabulary.
+
+## Implementation Requirements
+
+The "format" keyword functions as defined by the vocabulary which is referenced.
+
+### Format-Annotation Vocabulary
+
+The value of format MUST be collected as an annotation, if the implementation
+supports annotation collection. This enables application-level validation when
+schema validation is unavailable or inadequate.
+
+Implementations MAY still treat "format" as an assertion in addition to an
+annotation and attempt to validate the value's conformance to the specified
+semantics. The implementation MUST provide options to enable and disable such
+evaluation and MUST be disabled by default. Implementations SHOULD document
+their level of support for such validation.[^15]
+
+When the implementation is configured for assertion behavior, it:
+
+* SHOULD provide an implementation-specific best effort validation
+  for each format attribute defined below;
+* MAY choose to implement validation of any or all format attributes
+  as a no-op by always producing a validation result of true;
+
+[^16]
+
+### Format-Assertion Vocabulary
+
+When the Format-Assertion vocabulary is declared with a value of true,
+implementations MUST provide full validation support for all of the formats
+defined by this specificaion. Implementations that cannot provide full
+validation support MUST refuse to process the schema.
+
+An implementation that supports the Format-Assertion vocabulary:
+
+* MUST still collect "format" as an annotation if the implementation
+  supports annotation collection;
+* MUST evaluate "format" as an assertion;
+* MUST implement syntactic validation for all format attributes defined
+  in this specification, and for any additional format attributes that
+  it recognizes, such that there exist possible instance values
+  of the correct type that will fail validation.
+
+The requirement for minimal validation of format attributes is intentionally
+vague and permissive, due to the complexity involved in many of the attributes.
+Note in particular that the requirement is limited to syntactic checking; it is
+not to be expected that an implementation would send an email, attempt to connect
+to a URL, or otherwise check the existence of an entity identified by a format
+instance.[^17]
+
+It is RECOMMENDED that implementations use a common parsing library for each format,
+or a well-known regular expression.  Implementations SHOULD clearly document
+how and to what degree each format attribute is validated.
+
+The [standard core and validation meta-schema](#meta-schema)
+includes this vocabulary in its "$vocabulary" keyword with a value of false,
+since by default implementations are not required to support this keyword
+as an assertion.  Supporting the format vocabulary with a value of true is
+understood to greatly increase code size and in some cases execution time,
+and will not be appropriate for all implementations.
+
+### Custom format attributes
+
+Implementations MAY support custom format attributes. Save for agreement between
+parties, schema authors SHALL NOT expect a peer implementation to support such
+custom format attributes. An implementation MUST NOT fail to collect unknown formats
+as annotations.  When the Format-Assertion vocabulary is specified, implementations
+MUST fail upon encountering unknown formats.
+
+Vocabularies do not support specifically declaring different value sets for keywords.
+Due to this limitation, and the historically uneven implementation of this keyword,
+it is RECOMMENDED to define additional keywords in a custom vocabulary rather than
+additional format attributes if interoperability is desired.
+
+## Defined Formats
+
+### Dates, Times, and Duration
+
+These attributes apply to string instances.
+
+Date and time format names are derived from
+{{!RFC3339, Section 5.6}}.
+The duration format is from the ISO 8601 ABNF as given
+in Appendix A of RFC 3339.
+
+Implementations supporting formats SHOULD implement support for
+the following attributes:
+
+#### "date-time"
+
+A string instance is valid against this attribute if it is
+a valid representation according to the "date-time' ABNF rule
+(referenced above).
+
+#### "date"
+
+A string instance is valid against this attribute if it is
+a valid representation according to the "full-date" ABNF rule
+(referenced above).
+
+#### "time"
+
+A string instance is valid against this attribute if it is
+a valid representation according to the "full-time" ABNF rule
+(referenced above).
+
+#### "duration"
+
+A string instance is valid against this attribute if it is
+a valid representation according to the "duration" ABNF rule
+(referenced above).
+
+#### Additional RFC3339 Formats
+
+Implementations MAY support additional attributes using the other
+format names defined anywhere in that RFC.  If "full-date" or "full-time"
+are implemented, the corresponding short form ("date" or "time"
+respectively) MUST be implemented, and MUST behave identically.
+Implementations SHOULD NOT define extension attributes
+with any name matching an RFC 3339 format unless it validates
+according to the rules of that format.[^18]
+
+### Email Addresses
+
+These attributes apply to string instances.
+
+A string instance is valid against these attributes if it is a valid
+Internet email address as follows:
+
+#### "email"
+
+As defined by the "Mailbox" ABNF rule in
+{{!RFC5321, Section 4.1.2}}.
+
+#### "idn-email"
+
+As defined by the extended "Mailbox" ABNF rule in
+{{!RFC6531, Section 3.3}}.
+
+Note that all strings valid against the "email" attribute are also
+valid against the "idn-email" attribute.
+
+### Hostnames
+
+These attributes apply to string instances.
+
+A string instance is valid against these attributes if it is a valid
+representation for an Internet hostname as follows:
+
+#### "hostname"
+
+As defined by {{!RFC1123, Section 2.1}},
+including host names produced using the Punycode algorithm
+specified in {{!RFC5891, Section 4.4}}.
+
+#### "idn-hostname"
+
+As defined by either RFC 1123 as for hostname, or an
+internationalized hostname as defined by
+{{!RFC5890, Section 2.3.2.3}}.
+
+Note that all strings valid against the "hostname" attribute are also
+valid against the "idn-hostname" attribute.
+
+### IP Addresses
+
+These attributes apply to string instances.
+
+A string instance is valid against these attributes if it is a valid
+representation of an IP address as follows:
+
+#### "ipv4"
+
+An IPv4 address according to the "dotted-quad" ABNF
+syntax as defined in
+{{!RFC2673, Section 3.2}}.
+
+#### "ipv6"
+
+An IPv6 address as defined in
+{{!RFC4291, Section 2.2}}.
+
+### Resource Identifiers
+
+These attributes apply to string instances.
+
+#### "uri"
+
+A string instance is valid against this attribute if it is
+a valid URI, according to {{!RFC3986s, Section 3}}.
+
+#### "uri-reference"
+
+A string instance is valid against this attribute if it is a valid URI
+Reference (either a URI or a relative-reference),
+according to {{!RFC3986, Section 4}}.
+
+#### "iri"
+
+A string instance is valid against this attribute if it is
+a valid IRI, according to {{!RFC3987, Section 2.2}}.
+
+#### "iri-reference"
+
+A string instance is valid against this attribute if it is a valid IRI
+Reference (either an IRI or a relative-reference),
+according to {{!RFC3987, Section 2.2}}.
+
+#### "uuid"
+
+A string instance is valid against this attribute if it is a valid
+string representation of a UUID, according to {{!RFC4122}}.
+
+Note that all valid URIs are valid IRIs, and all valid URI References are
+also valid IRI References.
+
+Note also that the "uuid" format is for plain UUIDs, not UUIDs in URNs.  An example
+is "f81d4fae-7dec-11d0-a765-00a0c91e6bf6".  For UUIDs as URNs, use the "uri" format,
+with a "pattern" regular expression of "^urn:uuid:" to indicate the URI scheme and
+URN namespace.
+
+### Templates
+
+#### "uri-template"
+
+This attribute applies to string instances.
+
+A string instance is valid against this attribute if it is a valid URI Template
+(of any level), according to {{!RFC6570}}.
+
+Note that URI Templates may be used for IRIs; there is no separate
+IRI Template specification.
+
+### JSON Pointers
+
+These attributes apply to string instances.
+
+To allow for both absolute and relative JSON Pointers, use "anyOf" or
+"oneOf" to indicate support for either format.
+
+#### "json-pointer"
+
+A string instance is valid against this attribute if it
+is a valid JSON string representation of a JSON Pointer,
+according to {{!RFC6901, Section 5}}.
+
+#### "relative-json-pointer"
+
+A string instance is valid against this attribute if it is a valid
+{{!I-D.hha-relative-json-pointer}}.
+
+### Expressions
+
+#### "regex"
+
+This attribute applies to string instances.
+
+A regular expression, which SHOULD be valid according to the
+{{ECMA262}} regular expression dialect.
+
+Implementations that validate formats MUST accept at least the subset of
+ECMA-262 defined in [Regular Expressions](#regex-interop)
+section of this specification, and SHOULD accept all valid ECMA-262 expressions.
+
 # A Vocabulary for the Contents of String-Encoded Data {#content}
+
+## Foreword
+
+Annotations defined in this section indicate that an instance contains
+non-JSON data encoded in a JSON string.
+
+These properties provide additional information required to interpret JSON data
+as rich multimedia documents.  They describe the type of content, how it is encoded,
+and/or how it may be validated.  They do not function as validation assertions;
+a malformed string-encoded document MUST NOT cause the containing instance
+to be considered invalid.
+
+Meta-schemas that do not use "$vocabulary" SHOULD be considered to
+require this vocabulary as if its URI were present with a value of true.
+
+The current URI for this vocabulary, known as the Content vocabulary, is:
+
+&lt;https://json-schema.org/draft/2020-12/vocab/content&gt;.
+
+The current URI for the corresponding meta-schema is:
+
+[https://json-schema.org/draft/2020-12/meta/content](https://json-schema.org/draft/2020-12/meta/content).
+
+## Implementation Requirements
+
+Due to security and performance concerns, as well as the open-ended nature of
+possible content types, implementations MUST NOT automatically decode, parse,
+and/or validate the string contents by default.  This additionally supports
+the use case of embedded documents intended for processing by a different
+consumer than that which processed the containing document.
+
+All keywords in this section apply only to strings, and have no
+effect on other data types.
+
+Implementations MAY offer the ability to decode, parse, and/or validate
+the string contents automatically.  However, it MUST NOT perform these
+operations by default, and MUST provide the validation result of each
+string-encoded document separately from the enclosing document.  This
+process SHOULD be equivalent to fully evaluating the instance against
+the original schema, followed by using the annotations to decode, parse,
+and/or validate each string-encoded document.[^19]
+
+See also the [Security Considerations](#security)
+sections for possible vulnerabilities introduced by automatically
+processing the instance string according to these keywords.
+
+
+## "contentEncoding">
+
+If the instance value is a string, this property defines that the string
+SHOULD be interpreted as encoded binary data and decoded using the encoding
+named by this property.
+
+Possible values indicating base 16, 32, and 64 encodings with several
+variations are listed in {{!RFC4648}}.  Additionally,
+sections 6.7 and 6.8 of {{!RFC2045}} provide
+encodings used in MIME. This keyword is derived from MIME's
+Content-Transfer-Encoding header, which was designed to map binary data
+into ASCII characters.  It is not related to HTTP's Content-Encoding header,
+which is used to encode (e.g. compress or encrypt)
+the content of HTTP request and responses.
+
+As "base64" is defined in both RFCs, the definition
+from RFC 4648 SHOULD be assumed unless the string is specifically intended
+for use in a MIME context.  Note that all of these encodings result in
+strings consisting only of 7-bit ASCII characters.  Therefore, this keyword
+has no meaning for strings containing characters outside of that range.
+
+If this keyword is absent, but "contentMediaType" is present, this
+indicates that the encoding is the identity encoding, meaning that
+no transformation was needed in order to represent the content in
+a UTF-8 string.
+
+The value of this property MUST be a string.
+
+## "contentMediaType"
+
+If the instance is a string, this property indicates the media type
+of the contents of the string.  If "contentEncoding" is present,
+this property describes the decoded string.
+
+The value of this property MUST be a string, which MUST be a media type,
+as defined by {{!RFC2046}}.
+
+## "contentSchema"
+
+If the instance is a string, and if "contentMediaType" is present, this
+property contains a schema which describes the structure of the string.
+
+This keyword MAY be used with any media type that can be mapped into
+JSON Schema's data model.
+
+The value of this property MUST be a valid JSON schema. It SHOULD be ignored if
+"contentMediaType" is not present.
+
+## Example
+
+Here is an example schema, illustrating the use of "contentEncoding" and
+"contentMediaType":
+
+~~~ json
+{
+    "type": "string",
+    "contentEncoding": "base64",
+    "contentMediaType": "image/png"
+}
+~~~
+
+Instances described by this schema are expected to be strings,
+and their values should be interpretable as base64-encoded PNG images.
+
+Another example:
+
+~~~ json
+{
+    "type": "string",
+    "contentMediaType": "text/html"
+}
+~~~
+
+Instances described by this schema are expected to be strings containing HTML,
+using whatever character set the JSON string was decoded into.
+Per {{!RFC8259, Section 8.1}}, outside of an entirely closed
+system, this MUST be UTF-8.
+
+This example describes a JWT that is MACed using the HMAC SHA-256
+algorithm, and requires the "iss" and "exp" fields in its claim set.
+
+~~~ json
+{
+    "type": "string",
+    "contentMediaType": "application/jwt",
+    "contentSchema": {
+        "type": "array",
+        "minItems": 2,
+        "prefixItems": [
+            {
+                "const": {
+                    "typ": "JWT",
+                    "alg": "HS256"
+                }
+            },
+            {
+                "type": "object",
+                "required": ["iss", "exp"],
+                "properties": {
+                    "iss": {"type": "string"},
+                    "exp": {"type": "integer"}
+                }
+            }
+        ]
+    }
+}
+~~~
+
+Note that "contentEncoding" does not appear.  While the "application/jwt"
+media type makes use of base64url encoding, that is defined by the media
+type, which determines how the JWT string is decoded into a list of two
+JSON data structures: first the header, and then the payload.  Since the
+JWT media type ensures that the JWT can be represented in a JSON string,
+there is no need for further encoding or decoding.
 
 # A Vocabulary for Basic Meta-Data Annotations
 
@@ -2181,7 +2633,7 @@ be expressed as a full URI using the canonical URI of the relevant schema resour
 with a JSON Pointer fragment, and it MUST NOT include by-reference applicators
 such as "$ref" or "$dynamicRef" as non-terminal path components.
 It MAY end in such keywords if the error or annotation is for that
-keyword, such as an unresolvable reference.[^14]
+keyword, such as an unresolvable reference.[^20]
 
 ~~~
 https://example.com/schemas/common#/$defs/count/minimum
@@ -2641,7 +3093,7 @@ sections {{<fragments}} and
 
 Note: The fragment part of the URI does not make it canonical or non-canonical,
 rather, the base URI used (as part of the full URI with any fragment) is what
-determines the canonical nature of the resulting full URI.[^15]
+determines the canonical nature of the resulting full URI.[^21]
 
 # Manipulating schema documents and references
 
@@ -3016,7 +3468,7 @@ for their submissions and patches to the document.
 
 # ChangeLog
 
-[^16]
+[^22]
 
 ## draft-bhutton-json-schema-01">
 
@@ -3033,9 +3485,9 @@ for their submissions and patches to the document.
 * Array-value "items" functionality is now "prefixItems"
 * "items" subsumes the old function of "additionalItems"
 * "contains" annotation behavior, and "contains" and "unevaluatedItems" interactions now specified
-* Rename $recursive* to $dynamic*, with behavior modification
+* Rename $recursive* to $dynamic\*, with behavior modification
 * $dynamicAnchor defines a fragment like $anchor
-* $dynamic* (previously $recursive) no longer use runtime base URI determination
+* $dynamic\* (previously $recursive) no longer use runtime base URI determination
 * Define Compound Schema Documents (bundle) and processing
 * Reference ECMA-262, 11th edition for regular expression support
 * Regular expression should support unicode
@@ -3210,15 +3662,55 @@ for their submissions and patches to the document.
        [Decision Record](https://github.com/json-schema-org/json-schema-spec/tree/HEAD/adr/2022-04-08-cref-for-ambiguity-and-fix-later-gh-spec-issue-1172.md)
        for further details.
 
-[^14]: Note that "absolute" here is in the sense of "absolute filesystem path"
+[^14]: Note that the "type" keyword in this specification defines an "integer" type
+       which is not part of the data model. Therefore a format attribute can be
+       limited to numbers, but not specifically to integers. However, a numeric
+       format can be used alongside the "type" keyword with a value of "integer",
+       or could be explicitly defined to always pass if the number is not an integer,
+       which produces essentially the same behavior as only applying to integers.
+
+[^15]: Specifying the Format-Annotation vocabulary and enabling validation in an
+       implementation should not be viewed as being equivalent to specifying
+       the Format-Assertion vocabulary since implementations are not required to
+       provide full validation support when the Format-Assertion vocabulary
+       is not specified.
+
+[^16]: This matches the current reality of implementations, which provide
+       widely varying levels of validation, including no validation at all,
+       for some or all format attributes.  It is also designed to encourage
+       relying only on the annotation behavior and performing semantic
+       validation in the application, which is the recommended best practice.
+
+[^17]: The expectation is that for simple formats such as date-time, syntactic
+       validation will be thorough.  For a complex format such as email addresses,
+       which are the amalgamation of various standards and numerous adjustments
+       over time, with obscure and/or obsolete rules that may or may not be
+       restricted by other applications making use of the value, a minimal validation
+       is sufficient.  For example, an instance string that does not contain
+       an "@" is clearly not a valid email address, and an "email" or "hostname"
+       containing characters outside of 7-bit ASCII is likewise clearly invalid.
+
+[^18]: There is not currently consensus on the need for supporting
+       all RFC 3339 formats, so this approach of reserving the
+       namespace will encourage experimentation without committing
+       to the entire set.  Either the format implementation requirements
+       will become more flexible in general, or these will likely
+       either be promoted to fully specified attributes or dropped.
+
+[^19]: For now, the exact mechanism of performing and returning parsed
+       data and/or validation results from such an automatic decoding, parsing,
+       and validating feature is left unspecified.  Should such a feature
+       prove popular, it may be specified more thoroughly in a future draft.
+
+[^20]: Note that "absolute" here is in the sense of "absolute filesystem path"
        (meaning the complete location) rather than the "absolute-URI"
        terminology from RFC 3986 (meaning with scheme but without fragment).
        Keyword absolute locations will have a fragment in order to
        identify the keyword.
 
-[^15]: Multiple "canonical" URIs? We Acknowledge this is potentially confusing, and
+[^21]: Multiple "canonical" URIs? We Acknowledge this is potentially confusing, and
        direct you to read the CREF located in the
        [JSON Pointer fragments and embedded schema resources](#embedded)
        section for futher comments.
 
-[^16]: This section to be removed before leaving Internet-Draft status.
+[^22]: This section to be removed before leaving Internet-Draft status.
