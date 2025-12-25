@@ -66,9 +66,6 @@ specifying the dialect being used,
 specifying a dialect's vocabulary requirements,
 and defining the expected output.
 
-Other specifications define the vocabularies that perform assertions about validation,
-linking, annotation, navigation, and interaction.
-
 ## Notational Conventions
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD",
@@ -330,6 +327,24 @@ schema conformance more strictly or more loosely than the vocabularies'
 specifications call for.  Meta-schemas may also describe and validate
 additional keywords that are not part of a formal vocabulary.
 
+#### Default JSON Schema Dialect
+
+The current URI for the default JSON Schema dialect meta-schema is
+<eref target="https://json-schema.org/draft/2020-12/schema"/>.
+For schema author convenience, this meta-schema describes a dialect
+consisting of all vocabularies
+defined in this specification,
+as well as two former keywords which are reserved for a transitional period.
+Individual vocabulary and vocabulary meta-schema URIs are given for
+each section below.  Certain vocabularies are optional to support, which
+is explained in detail in the relevant sections.
+
+Updated vocabulary and meta-schema URIs MAY be published between
+specification drafts in order to correct errors.  Implementations
+SHOULD consider URIs dated after this specification draft and
+before the next to indicate the same syntax and semantics
+as those listed here.
+
 ### Root Schema and Subschemas and Resources {#root}
 
 A JSON Schema resource is a schema which is
@@ -427,6 +442,20 @@ for floating point numbers than they do for integers.
 For consistency, integer JSON numbers SHOULD NOT be encoded with a fractional
 part.
 
+## Validation of Numeric Instances
+
+The JSON specification allows numbers with arbitrary precision, and JSON Schema
+does not add any such bounds.
+This means that numeric instances processed by JSON Schema can be arbitrarily large and/or
+have an arbitrarily long decimal part, regardless of the ability of the
+underlying programming language to deal with such data.
+
+## Validation of String Instances
+
+It should be noted that the nul character (\u0000) is valid in a JSON string. An
+instance to validate may contain a string value with this character, regardless
+of the ability of the underlying programming language to deal with such data.
+
 ## Regular Expressions {#regex}
 
 Keywords MAY use regular expressions to express constraints, or constrain
@@ -470,6 +499,29 @@ where the value of the keyword is the value of the annotation.
 Implementations MAY provide the ability to register or load handlers
 for vocabularies that they do not support directly.  The exact mechanism
 for registering and implementing such handlers is implementation-dependent.
+
+
+## Validation
+
+JSON Schema validation asserts constraints on the structure of instance data.
+An instance location that satisfies all asserted constraints is then
+annotated with any keywords that contain non-assertion information,
+such as descriptive metadata and usage hints.  If all locations within
+the instance satisfy all asserted constraints, then the instance is
+said to be valid against the schema.
+
+Each schema object is independently evaluated against each instance location
+to which it applies.  This greatly simplifies the implementation requirements
+for validators by ensuring that they do not need to maintain state across
+the document-wide validation process.
+
+This specification defines a set of assertion keywords, as well as a small vocabulary
+of metadata keywords that can be used to annotate the JSON instance with
+useful information.  The {{format-vocab}} keyword is intended primarily
+as an annotation, but can optionally be used as an assertion.  The
+{{content}} keywords are annotations for working with documents
+embedded as JSON strings.
+
 
 # Keyword Behaviors
 
@@ -2461,6 +2513,26 @@ fail to strip them if such behavior is expected.
 A malicious schema author could place executable code or other dangerous
 material within a "$comment".  Implementations MUST NOT parse or otherwise
 take action based on "$comment" contents.
+
+JSON Schema validation allows the use of Regular Expressions, which have numerous
+different (often incompatible) implementations.
+Some implementations allow the embedding of arbitrary code, which is outside the
+scope of JSON Schema and MUST NOT be permitted.
+Regular expressions can often also be crafted to be extremely expensive to compute
+(with so-called "catastrophic backtracking"), resulting in a denial-of-service
+attack.
+
+Implementations that support validating or otherwise evaluating instance
+string data based on "contentEncoding" and/or "contentMediaType" are at
+risk of evaluating data in an unsafe way based on misleading information.
+Applications can mitigate this risk by only performing such processing
+when a relationship between the schema and instance is established
+(e.g., they share the same authority).
+
+Processing a media type or encoding is subject to the security considerations
+of that media type or encoding.  For example, the security considerations
+Scripting Media Types ({{?RFC4329}}) apply when
+processing JavaScript or ECMAScript encoded within a JSON string.
 
 # IANA Considerations
 
