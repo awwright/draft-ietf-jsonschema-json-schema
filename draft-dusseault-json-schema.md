@@ -1047,9 +1047,9 @@ between unrecognized keywords that are defined in vocabularies from
 those that are not part of any vocabulary.
 
 The "$vocabulary" keyword SHOULD be used in the root schema of any schema
-document intended for use as a meta-schema.  It MUST NOT appear in subschemas.
+resource intended for use as a meta-schema.  It MUST NOT appear in subschemas.
 
-The "$vocabulary" keyword MUST be ignored in schema documents that
+The "$vocabulary" keyword MUST be ignored in schema resources that
 are not being processed as a meta-schema.  This allows validating
 a meta-schema M against its own meta-schema M' without requiring
 the validator to understand the vocabularies declared by M.
