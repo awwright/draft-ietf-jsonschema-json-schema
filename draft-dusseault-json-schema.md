@@ -264,7 +264,10 @@ Keywords which are properties within the same schema object are referred to as a
 Extension keywords, meaning those defined outside of this document
 and its companions, are free to define other behaviors as well.
 
-A JSON Schema MAY contain properties which are not schema keywords.
+A JSON Schema MAY contain properties which are not schema keywords
+or are not recognized as schema keywords.
+The behavior of such keywords is governed by section {{<unrecognized}}.
+
 Unknown keywords SHOULD be treated as annotations, where the value
 of the keyword is the value of the annotation.
 
@@ -486,6 +489,12 @@ Implementations MAY provide the ability to register or load handlers
 for vocabularies that they do not support directly.  The exact mechanism
 for registering and implementing such handlers is implementation-dependent.
 
+### Handling of unrecognized or unsupported keywords {#unrecognized}
+
+Implementations SHOULD treat keywords they do not recognize, or that
+they recognize but do not support, as annotations, where the value of
+the keyword is the value of the annotation.  Whether an implementation
+collects these annotations or not, they MUST otherwise ignore the keywords.
 
 ## Validation
 
