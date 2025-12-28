@@ -1123,23 +1123,9 @@ from its canonical URI.
 If present, the value for this keyword MUST be a string, and MUST represent a
 valid URI-reference ({{!RFC3986, Section 4.1}}).  This URI-reference
 SHOULD be normalized, and MUST resolve to an
-absolute-URI ({{!RFC3986, Section 4.3}}; without a fragment),
-or to a URI with an empty fragment.
+absolute-URI ({{!RFC3986, Section 4.3}}; without a fragment).
 
-The empty fragment form is NOT RECOMMENDED and is retained only
-for backwards compatibility, and because the
-application/schema+json media type defines that a URI with an
-empty fragment identifies the same resource as the same URI
-with the fragment removed.  However, since this equivalence is not
-part of the URI normalization process ({{!RFC3986, Section 6}}),
-implementers and schema authors cannot rely on generic URI libraries
-understanding it.
-
-Therefore, "$id" MUST NOT contain a non-empty fragment, and SHOULD NOT
-contain an empty fragment.  The absolute-URI form MUST be considered
-the canonical URI, regardless of the presence or absence of an empty fragment.[^4]
-
-The absolute-URI also serves as the base URI for relative URI-references
+The resulting absolute-URI also serves as the base URI for relative URI-references
 in keywords within the schema resource, in accordance with
 {{!RFC3986, Section 5.1.1}} regarding base URIs
 embedded in content.
@@ -3765,10 +3751,6 @@ for their submissions and patches to the document.
       requiring implementations to anticipate all possibilities and
       search for vocabularies in referenced meta-schemas would
       be overly burdensome.
-
-[^4]: An empty fragment is currently allowed because older meta-schemas have
-      an empty fragment in their $id (or previously, id).
-      A future draft may outright forbid even empty fragments in "$id".
 
 [^5]: Note that the anchor string does not include the "#" character,
       as it is not a URI-reference.  An "$anchor": "foo" becomes the
