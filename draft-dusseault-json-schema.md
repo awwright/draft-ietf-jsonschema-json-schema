@@ -452,6 +452,10 @@ the instance value to be a regular expression.
 These regular expressions SHOULD be valid according to the regular expression
 dialect described in {{ECMA262}}, Section 21.2.1.
 
+Unless otherwise specified by a keyword, regular expressions MUST NOT be
+considered to be implicitly anchored at either end.  All regular expression
+keywords in this specification and its companion documents are un-anchored.
+
 Regular expressions SHOULD be built with the "u" flag (or equivalent) to provide
 Unicode support, or processed in such a way which provides Unicode support as
 defined by ECMA-262.
@@ -1921,6 +1925,7 @@ Validation succeeds if, for each instance name that matches any
 regular expressions that appear as a property name in this keyword's value,
 the child instance for that name successfully validates against each
 schema that corresponds to a matching regular expression.
+Recall: Regular expressions are not explicitly anchored.
 
 The annotation result of this keyword is the set of instance
 property names matched by this keyword.
