@@ -542,8 +542,11 @@ keywords in the schema against the appropriate locations within the instance.
 Typically, applicator keywords are processed until a schema object with no
 applicators (and therefore no subschemas) is reached.  The appropriate
 location in the instance is evaluated against the assertion and
-annotation keywords in the schema object, and their results are gathered
-into the parent schema according to the rules of the applicator.
+annotation keywords in the schema object.
+The interactions of those keyword results to produce the schema object
+results are governed by section {{<annot-assert}}, while the
+relationship of subschema results to the results of the applicator
+keyword that applied them is described by section {{<applicators}}.
 
 Evaluation of a parent schema object can complete once all of its
 subschemas have been evaluated, although in some circumstances evaluation
@@ -679,7 +682,11 @@ of the applicator.  Applicators may apply any boolean logic operation
 to the assertion results of subschemas, but MUST NOT introduce new
 assertion conditions of their own.
 
-[Annotation](#annotations) results are
+[Annotation](#annotations) results from subschemas
+are preserved in accordance with section {{<collect}}
+so that applications can decide how to interpret multiple values.
+Applicator keywords do not play a direct role in this preservation.
+
 preserved along with the instance location and the location of
 the schema keyword, so that applications can decide how to
 interpret multiple values.
@@ -781,7 +788,7 @@ The only exception is that subschemas of a schema object that has
 failed validation MAY be skipped, as annotations are not retained
 for failing schemas.
 
-### Collecting Annotations
+### Collecting Annotations {#collect}
 
 Annotations are collected by keywords that explicitly define
 annotation-collecting behavior.  Note that boolean schemas cannot
@@ -877,7 +884,7 @@ might take.  For example, an application may consider the presence of
 two different values for "default" to be an error, regardless of their
 schema locations.
 
-#### Annotations and Assertions
+#### Annotations and Assertions {#annot-assert}
 
 Schema objects that produce a false assertion result MUST NOT
 produce any annotation results, whether from their own keywords
@@ -905,12 +912,6 @@ Against the instance `"This is a string"`, the
 title annotation "Integer Value" is discarded because the type assertion
 in that schema object fails.  The title annotation "String Value"
 is kept, as the instance passes the string type assertions.
-
-#### Annotations and Applicators
-
-In addition to possibly defining annotation results of their own,
-applicator keywords aggregate the annotations collected in their
-subschema(s) or referenced schema(s).
 
 ## Reserved Locations
 
