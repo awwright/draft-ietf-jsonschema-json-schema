@@ -1878,11 +1878,19 @@ Implementations that do not support annotation collection MUST do so.
 
 The value of this keyword MUST be a valid JSON Schema.
 
-An array instance is valid against "contains" if at least one of
-its elements is valid against the given schema,
-except when "minContains" is present and has a value of 0, in which
-case an array instance MUST be considered valid against the "contains" keyword,
-even if none of its elements is valid against the given schema.
+An array instance is valid against "contains" if the number of elements
+that are valid against its subschema is within the inclusive range of
+the minimum and (if any) maximum number of occurrences.
+
+The minimum and maximum numbers of occurrences are provided by the
+"minContains" and "maxContains" keywords, respectively, within the
+same schema object as "contains".  If "minContains" is absent, the
+minimum MUST be 1.  If "maxContains" is absent, the maximum MUST
+be unbounded.
+
+Implementations MAY implement the dependency on "minContains" and
+"maxContains" by inspecting their values rather than by reading
+annotations provided by those keywords.
 
 This keyword produces an annotation value which is an array of
 the indexes to which this keyword validates successfully when applying
@@ -1892,8 +1900,7 @@ instance. The annotation MUST be present if the instance array to which
 this keyword's schema applies is empty.
 
 This annotation affects the behavior of "unevaluatedItems" in the
-Unevaluated vocabulary, and MAY also be used to implement the
-"minContains" and "maxContains" keywords in the Validation vocabulary.
+Unevaluated vocabulary.
 
 The subschema MUST be applied to every array element even after the first
 match has been found, in order to collect annotations for use by other
@@ -2261,38 +2268,29 @@ Omitting this keyword has the same behavior as a value of false.
 
 The value of this keyword MUST be a non-negative integer.
 
-If "contains" is not present within the same schema object,
-then this keyword has no effect.
+Validation MUST always succeed against this keyword; its validation
+effect is to  modify the behavior of "contains" within the same
+schema object, as described in that keyword's section.
 
-An instance array is valid against "maxContains" in two ways, depending on
-the form of the annotation result of an adjacent
-"{{contains}}" keyword. The first way is if
-the annotation result is an array and the length of that array is less than
-or equal to the "maxContains" value. The second way is if the annotation
-result is a boolean "true" and the instance array length is less than or
-equal to the "maxContains" value.
+This keyword behaves as an annotation, which MAY be used by
+"{{contains}}".
 
 ### "minContains"
 
 The value of this keyword MUST be a non-negative integer.
 
-If "contains" is not present within the same schema object,
-then this keyword has no effect.
+Validation MUST always succeed against this keyword; its validation
+effect is to modify the behavior of "contains" within the same
+schema object, as described in that keyword's section.
 
-An instance array is valid against "minContains" in two ways, depending on
-the form of the annotation result of an adjacent
-"{{contains}}" keyword. The first way is if
-the annotation result is an array and the length of that array is greater
-than or equal to the "minContains" value. The second way is if the
-annotation result is a boolean "true" and the instance array length is
-greater than or equal to the "minContains" value.
-
-A value of 0 is allowed, but is only useful for setting a range
-of occurrences from 0 to the value of "maxContains". A value of
-0 causes "minContains" and "contains" to always pass validation
-(but validation can still fail against a "maxContains" keyword).
+This keyword behaves as an annotation, which MAY be used by
+"{{contains}}".
 
 Omitting this keyword has the same behavior as a value of 1.
+Per section {{<default-behaviors}}, omitted keywords
+MUST NOT produce annotation results.  However, as described
+in the section for "contains", the absence of this keyword's
+annotation causes "contains" to assume a value of 1.
 
 ## Validation Keywords for Objects
 
