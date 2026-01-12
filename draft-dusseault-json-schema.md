@@ -264,7 +264,10 @@ Keywords which are properties within the same schema object are referred to as a
 Extension keywords, meaning those defined outside of this document
 and its companions, are free to define other behaviors as well.
 
-A JSON Schema MAY contain properties which are not schema keywords.
+A JSON Schema MAY contain properties which are not schema keywords
+or are not recognized as schema keywords.
+The behavior of such keywords is governed by section {{<unrecognized}}.
+
 Unknown keywords SHOULD be treated as annotations, where the value
 of the keyword is the value of the annotation.
 
@@ -449,6 +452,10 @@ the instance value to be a regular expression.
 These regular expressions SHOULD be valid according to the regular expression
 dialect described in {{ECMA262}}, Section 21.2.1.
 
+Unless otherwise specified by a keyword, regular expressions MUST NOT be
+considered to be implicitly anchored at either end.  All regular expression
+keywords in this specification and its companion documents are un-anchored.
+
 Regular expressions SHOULD be built with the "u" flag (or equivalent) to provide
 Unicode support, or processed in such a way which provides Unicode support as
 defined by ECMA-262.
@@ -486,6 +493,12 @@ Implementations MAY provide the ability to register or load handlers
 for vocabularies that they do not support directly.  The exact mechanism
 for registering and implementing such handlers is implementation-dependent.
 
+### Handling of unrecognized or unsupported keywords {#unrecognized}
+
+Implementations SHOULD treat keywords they do not recognize, or that
+they recognize but do not support, as annotations, where the value of
+the keyword is the value of the annotation.  Whether an implementation
+collects these annotations or not, they MUST otherwise ignore the keywords.
 
 ## Validation
 
@@ -529,8 +542,11 @@ keywords in the schema against the appropriate locations within the instance.
 Typically, applicator keywords are processed until a schema object with no
 applicators (and therefore no subschemas) is reached.  The appropriate
 location in the instance is evaluated against the assertion and
-annotation keywords in the schema object, and their results are gathered
-into the parent schema according to the rules of the applicator.
+annotation keywords in the schema object.
+The interactions of those keyword results to produce the schema object
+results are governed by section {{<annot-assert}}, while the
+relationship of subschema results to the results of the applicator
+keyword that applied them is described by section {{<applicators}}.
 
 Evaluation of a parent schema object can complete once all of its
 subschemas have been evaluated, although in some circumstances evaluation
@@ -666,7 +682,11 @@ of the applicator.  Applicators may apply any boolean logic operation
 to the assertion results of subschemas, but MUST NOT introduce new
 assertion conditions of their own.
 
-[Annotation](#annotations) results are
+[Annotation](#annotations) results from subschemas
+are preserved in accordance with section {{<collect}}
+so that applications can decide how to interpret multiple values.
+Applicator keywords do not play a direct role in this preservation.
+
 preserved along with the instance location and the location of
 the schema keyword, so that applications can decide how to
 interpret multiple values.
@@ -768,7 +788,7 @@ The only exception is that subschemas of a schema object that has
 failed validation MAY be skipped, as annotations are not retained
 for failing schemas.
 
-### Collecting Annotations
+### Collecting Annotations {#collect}
 
 Annotations are collected by keywords that explicitly define
 annotation-collecting behavior.  Note that boolean schemas cannot
@@ -864,7 +884,7 @@ might take.  For example, an application may consider the presence of
 two different values for "default" to be an error, regardless of their
 schema locations.
 
-#### Annotations and Assertions
+#### Annotations and Assertions {#annot-assert}
 
 Schema objects that produce a false assertion result MUST NOT
 produce any annotation results, whether from their own keywords
@@ -892,12 +912,6 @@ Against the instance `"This is a string"`, the
 title annotation "Integer Value" is discarded because the type assertion
 in that schema object fails.  The title annotation "String Value"
 is kept, as the instance passes the string type assertions.
-
-#### Annotations and Applicators
-
-In addition to possibly defining annotation results of their own,
-applicator keywords aggregate the annotations collected in their
-subschema(s) or referenced schema(s).
 
 ## Reserved Locations
 
@@ -1049,9 +1063,9 @@ between unrecognized keywords that are defined in vocabularies from
 those that are not part of any vocabulary.
 
 The "$vocabulary" keyword SHOULD be used in the root schema of any schema
-document intended for use as a meta-schema.  It MUST NOT appear in subschemas.
+resource intended for use as a meta-schema.  It MUST NOT appear in subschemas.
 
-The "$vocabulary" keyword MUST be ignored in schema documents that
+The "$vocabulary" keyword MUST be ignored in schema resources that
 are not being processed as a meta-schema.  This allows validating
 a meta-schema M against its own meta-schema M' without requiring
 the validator to understand the vocabularies declared by M.
@@ -1116,23 +1130,9 @@ from its canonical URI.
 If present, the value for this keyword MUST be a string, and MUST represent a
 valid URI-reference ({{!RFC3986, Section 4.1}}).  This URI-reference
 SHOULD be normalized, and MUST resolve to an
-absolute-URI ({{!RFC3986, Section 4.3}}; without a fragment),
-or to a URI with an empty fragment.
+absolute-URI ({{!RFC3986, Section 4.3}}; without a fragment).
 
-The empty fragment form is NOT RECOMMENDED and is retained only
-for backwards compatibility, and because the
-application/schema+json media type defines that a URI with an
-empty fragment identifies the same resource as the same URI
-with the fragment removed.  However, since this equivalence is not
-part of the URI normalization process ({{!RFC3986, Section 6}}),
-implementers and schema authors cannot rely on generic URI libraries
-understanding it.
-
-Therefore, "$id" MUST NOT contain a non-empty fragment, and SHOULD NOT
-contain an empty fragment.  The absolute-URI form MUST be considered
-the canonical URI, regardless of the presence or absence of an empty fragment.[^4]
-
-The absolute-URI also serves as the base URI for relative URI-references
+The resulting absolute-URI also serves as the base URI for relative URI-references
 in keywords within the schema resource, in accordance with
 {{!RFC3986, Section 5.1.1}} regarding base URIs
 embedded in content.
@@ -1930,6 +1930,7 @@ Validation succeeds if, for each instance name that matches any
 regular expressions that appear as a property name in this keyword's value,
 the child instance for that name successfully validates against each
 schema that corresponds to a matching regular expression.
+Recall: Regular expressions are not explicitly anchored.
 
 The annotation result of this keyword is the set of instance
 property names matched by this keyword.
@@ -4110,10 +4111,6 @@ for their submissions and patches to the document.
       requiring implementations to anticipate all possibilities and
       search for vocabularies in referenced meta-schemas would
       be overly burdensome.
-
-[^4]: An empty fragment is currently allowed because older meta-schemas have
-      an empty fragment in their $id (or previously, id).
-      A future draft may outright forbid even empty fragments in "$id".
 
 [^5]: Note that the anchor string does not include the "#" character,
       as it is not a URI-reference.  An "$anchor": "foo" becomes the
