@@ -420,7 +420,7 @@ plain name fragment identifiers.
 
 Defining and referencing a plain name fragment identifier within an
 "application/schema+json" document are specified
-in the ["$anchor" keyword](#anchor) section.
+in the ["$anchor" keyword](#anchors) section.
 
 # General Considerations
 
@@ -645,7 +645,7 @@ be able to support those keywords or vocabularies that contain them.
 ## Identifiers
 
 Identifiers define URIs for a schema, or affect how such URIs are
-resolved in {{schema-references}}, or both.
+resolved in [schema references](#refs), or both.
 The Core vocabulary defined in this document defines several
 identifying keywords, most notably "$id".
 
@@ -706,7 +706,7 @@ in various referenced and referencing arrangements during the evaluation
 of an instance against a schema.
 
 For some by-reference applicators, such as
-["$ref"](#direct-ref), the referenced schema can be determined
+["$ref"](#refs), the referenced schema can be determined
 by static analysis of the schema document's lexical scope.  Others,
 such as "$dynamicRef" (with "$dynamicAnchor"), may make use of dynamic
 scoping, and therefore only be resolvable in the process of evaluating
@@ -939,16 +939,12 @@ parts of an instance outside the current evaluation location.
 Keywords that allow adjusting the location using a Relative JSON Pointer SHOULD
 default to using the current location if a default is desireable.
 
-# The JSON Schema Core Vocabulary
+# Core Keywords
 
-Keywords declared in this section, which all begin with "$", make up
-the JSON Schema Core vocabulary.  These keywords are either required in
-order to process any schema or meta-schema, including those split across
-multiple documents, or exist to reserve keywords for purposes that
-require guaranteed interoperability.
+Core keywords MUST be implemented by any processor indicating support
+for the "application/jsonschema+json" media type.
 
-The Core vocabulary MUST be considered mandatory at all times, in order
-to bootstrap the processing of further vocabularies.  Meta-schemas
+Meta-schemas
 that use the ["$vocabulary"](#vocabulary) keyword
 to declare the vocabularies in use MUST explicitly list the Core vocabulary,
 which MUST have a value of true indicating that it is required.
@@ -1005,7 +1001,12 @@ a meta-schema consisting only of the vocabulary's keywords.
 Meta-schema authoring is an advanced usage of JSON Schema, so the design of
 meta-schema features emphasizes flexibility over simplicity.
 
-### The "$schema" Keyword
+## Environment
+
+Environment keywords MUST be read by validators before other keywords
+may be evaluated, as they are capable of impacting the behavior of other keywords.
+
+### "$schema"
 
 The "$schema" keyword is both used as a JSON Schema dialect identifier and
 as the identifier of a resource which is itself a JSON Schema, which describes the
@@ -1026,7 +1027,7 @@ the document root schema, the resulting behavior is implementation-defined.
 Values for this property are defined elsewhere in this and other documents,
 and by other parties.
 
-### The "$vocabulary" Keyword
+### "$vocabulary" {#vocabulary-keyword}
 
 The "$vocabulary" keyword is used in meta-schemas to identify the
 vocabularies available for use in schemas described by that meta-schema.
@@ -1100,7 +1101,7 @@ must be repeated in the root of each schema document intended
 for use as a meta-schema.  This is demonstrated in
 [the example meta-schema](#example-meta-schema).[^3]
 
-### Updates to Meta-Schema and Vocabulary URIs
+#### Updates to Meta-Schema and Vocabulary URIs
 
 Updated vocabulary and meta-schema URIs MAY be published between
 specification drafts in order to correct errors.  Implementations
@@ -1108,7 +1109,7 @@ SHOULD consider URIs dated after this specification draft and
 before the next to indicate the same syntax and semantics
 as those listed here.
 
-## Base URI, Anchors, and Dereferencing
+### "$id" {#id-keyword}
 
 To differentiate between schemas in a vast ecosystem, schemas are
 identified by URIs ({{!RFC3986}}), and can embed references
@@ -1117,8 +1118,6 @@ to other schemas by specifying their URI.
 Several keywords can accept a relative URI-reference ({{!RFC3986, Section 4.2}}),
 or a value used to construct a relative URI-reference.  For these keywords,
 it is necessary to establish a base URI in order to resolve the reference.
-
-### The "$id" Keyword {#id-keyword}
 
 The "$id" keyword identifies a schema resource with its
 canonical URI ({{?RFC6596}}).
@@ -1154,7 +1153,7 @@ The root schema of a JSON Schema document SHOULD contain an "$id" keyword
 with an absolute-URI ({{!RFC3986, Section 4.3}}; containing a scheme,
 but no fragment).
 
-### Defining location-independent identifiers {#anchor}
+### "$anchor" and "$dynamicAnchor" {#anchors}
 
 Using JSON Pointer fragments requires knowledge of the structure of the schema.
 When writing schema documents with the intention to provide re-usable
@@ -1177,7 +1176,7 @@ indicates that the fragment is an extension point when used with
 the "$dynamicRef" keyword.  This low-level, advanced feature
 makes it easier to extend recursive schemas such as the meta-schemas,
 without imposing any particular semantics on that extension.
-See the section on ["$dynamicRef"](#dynamic-ref)
+See the section on ["$dynamicRef"](#refs)
 for details.
 
 In most cases, the normal fragment behavior both suffices and
@@ -1195,13 +1194,13 @@ the same resource, using any combination of "$anchor" and/or
 "$dynamicAnchor", is undefined.  Implementations MAY
 raise an error if such usage is detected.
 
-### Schema References {#schema-references}
+## Definitions and References
 
-Several keywords can be used to reference a schema which is to be applied to the
-current instance location. "$ref" and "$dynamicRef" are applicator
-keywords, applying the referenced schema to the instance.
+### "$ref" and "$dynamicRef" {#refs}
 
-As the values of "$ref" and "$dynamicRef" are URI References, this allows
+The "$ref" and "$dynamicRef" keywords are applicator keywords used to
+reference a schema. As the values of "$ref" and "$dynamicRef" are URI
+References, this allows
 the possibility to externalise or divide a schema across multiple files,
 and provides the ability to validate recursive structures through
 self-reference.
@@ -1212,17 +1211,11 @@ address if it is a network-addressable URL, and implementations SHOULD NOT
 assume they should perform a network operation when they encounter
 a network-addressable URI.
 
-#### Direct References with "$ref" {#direct-ref} {#direct-ref}
-
-The "$ref" keyword is an applicator that is used to reference a statically
-identified schema.  Its results are the results of the referenced schema.[^6]
-
 The value of the "$ref" keyword MUST be a string which is a URI-Reference.
 Resolved against the current URI base, it produces the URI of the schema
 to apply.  This resolution is safe to perform on schema load, as the
 process of evaluating an instance cannot change how the reference resolves.
 
-#### Dynamic References with "$dynamicRef" {#dynamic-ref}
 
 The "$dynamicRef" keyword is an applicator that allows for deferring the
 full resolution until runtime, at which point it is resolved each time it is
@@ -1252,7 +1245,7 @@ resolution is needed.
 For a full example using these keyword, see appendix
 {{<recursive-example}}.[^7]
 
-### Schema Re-Use With "$defs" {#defs}
+### "$defs" {#defs}
 
 The "$defs" keyword reserves a location for schema
 authors to inline re-usable JSON Schemas into a more general schema.
@@ -1278,7 +1271,7 @@ integers, where the positive integer constraint is a subschema in
 }
 ~~~
 
-## Comments With "$comment"
+## "$comment"
 
 This keyword reserves a location for comments from schema authors
 to readers or maintainers of the schema.
@@ -1434,7 +1427,7 @@ canonical URI, or relative to any containing resource's URI.
 
 Conceptually, a set of linked schema resources should behave
 identically whether each resource is a separate document connected with
-[schema references](#schema-references), or is structured as
+[schema references](#refs), or is structured as
 a single document with one or more schema resources embedded as
 subschemas.
 
@@ -1653,9 +1646,9 @@ generic HTTP library name (if any). For example:
 Clients SHOULD be able to make requests with a "From" header so that server
 operators can contact the owner of a potentially misbehaving script.
 
-# A Vocabulary for Applying Subschemas
+# Subschema keywords
 
-This section defines a vocabulary of applicator keywords that
+This section defines keywords that
 are RECOMMENDED for use as the basis of other vocabularies.
 
 Meta-schemas that do not use "$vocabulary" SHOULD be considered to
@@ -1694,50 +1687,6 @@ such that the results of one such subschema MUST NOT impact the results of sibli
 subschemas.  Therefore subschemas may be applied in
 any order.
 
-### Keywords for Applying Subschemas With Logic
-
-These keywords correspond to logical operators for combining or modifying
-the boolean assertion results of the subschemas.  They have no direct
-impact on annotation collection, although they enable the same annotation
-keyword to be applied to an instance location with different values.
-Annotation keywords define their own rules for combining such values.
-
-#### allOf {#allOf}
-
-This keyword's value MUST be a non-empty array.
-Each item of the array MUST be a valid JSON Schema.
-
-An instance validates successfully against this keyword if it validates
-successfully against all schemas defined by this keyword's value.
-
-#### anyOf
-
-This keyword's value MUST be a non-empty array.
-Each item of the array MUST be a valid JSON Schema.
-
-An instance validates successfully against this keyword if it validates
-successfully against at least one schema defined by this keyword's value.
-Note that when annotations are being collected, all subschemas MUST
-be examined so that annotations are collected from each subschema
-that validates successfully.
-
-#### oneOf
-
-This keyword's value MUST be a non-empty array.
-Each item of the array MUST be a valid JSON Schema.
-
-An instance validates successfully against this keyword if it validates
-successfully against exactly one schema defined by this keyword's value.
-
-#### not
-
-This keyword's value MUST be a valid JSON Schema.
-
-An instance is valid against this keyword if it fails to validate
-successfully against the schema defined by this keyword.
-
-### Keywords for Applying Subschemas Conditionally
-
 Three of these keywords work together to implement conditional
 application of a subschema based on the outcome of another subschema.
 The fourth is a shortcut for a specific conditional case.
@@ -1753,7 +1702,43 @@ be treated as if present with an empty schema, and when
 "if" is not present, both "then" and "else" MUST be
 entirely ignored.
 
-#### if
+
+### "allOf" {#allOf}
+
+This keyword's value MUST be a non-empty array.
+Each item of the array MUST be a valid JSON Schema.
+
+An instance validates successfully against this keyword if it validates
+successfully against all schemas defined by this keyword's value.
+
+### "anyOf"
+
+This keyword's value MUST be a non-empty array.
+Each item of the array MUST be a valid JSON Schema.
+
+An instance validates successfully against this keyword if it validates
+successfully against at least one schema defined by this keyword's value.
+Note that when annotations are being collected, all subschemas MUST
+be examined so that annotations are collected from each subschema
+that validates successfully.
+
+### "oneOf"
+
+This keyword's value MUST be a non-empty array.
+Each item of the array MUST be a valid JSON Schema.
+
+An instance validates successfully against this keyword if it validates
+successfully against exactly one schema defined by this keyword's value.
+
+### "not"
+
+This keyword's value MUST be a valid JSON Schema.
+
+An instance is valid against this keyword if it fails to validate
+successfully against the schema defined by this keyword.
+
+
+### "if"
 
 This keyword's value MUST be a valid JSON Schema.
 
@@ -1777,7 +1762,7 @@ are being collected, they are collected from this
 keyword's subschema in the usual way, including when
 the keyword is present without either "then" or "else".
 
-#### then
+### "then"
 
 This keyword's value MUST be a valid JSON Schema.
 
@@ -1792,7 +1777,7 @@ subschema.  Implementations MUST NOT evaluate
 the instance against this keyword, for either validation
 or annotation collection purposes, in such cases.
 
-#### else
+### "else"
 
 This keyword's value MUST be a valid JSON Schema.
 
@@ -1807,7 +1792,7 @@ subschema.  Implementations MUST NOT evaluate
 the instance against this keyword, for either validation
 or annotation collection purposes, in such cases.
 
-#### dependentSchemas
+### "dependentSchemas"
 
 This keyword specifies subschemas that are evaluated if the instance
 is an object and contains a certain property.
@@ -1821,15 +1806,12 @@ dependent on the presence of the property.
 
 Omitting this keyword has the same behavior as an empty object.
 
-## Keywords for Applying Subschemas to Child Instances
+## Keywords for Applying Subschemas to Arrays
 
 Each of these keywords defines a rule for applying its
-subschema(s) to child instances, specifically object
-properties and array items, and combining their results.
+subschema(s) to array items, and combining their results.
 
-### Keywords for Applying Subschemas to Arrays
-
-#### prefixItems
+### "prefixItems"
 
 The value of "prefixItems" MUST be a non-empty array of valid JSON Schemas.
 
@@ -1848,7 +1830,7 @@ This annotation affects the behavior of "items" and "unevaluatedItems".
 Omitting this keyword has the same assertion behavior as
 an empty array.
 
-#### items
+### "items"
 
 The value of "items" MUST be a valid JSON Schema.
 
@@ -1874,7 +1856,7 @@ in another way that produces the same effect, such as by directly
 checking for the presence and size of a "prefixItems" array.
 Implementations that do not support annotation collection MUST do so.
 
-#### contains
+### "contains"
 
 The value of this keyword MUST be a valid JSON Schema.
 
@@ -1906,9 +1888,13 @@ The subschema MUST be applied to every array element even after the first
 match has been found, in order to collect annotations for use by other
 keywords. This is to ensure that all possible annotations are collected.
 
-### Keywords for Applying Subschemas to Objects
+## Keywords for Applying Subschemas to Objects
 
-#### properties
+Each of these keywords defines a rule for applying its
+subschema(s) to object
+properties and combining their results.
+
+### "properties"
 
 The value of "properties" MUST be an object.
 Each value of this object MUST be a valid JSON Schema.
@@ -1926,7 +1912,7 @@ this vocabulary) and "unevaluatedProperties" in the Unevaluated vocabulary.
 Omitting this keyword has the same assertion behavior as
 an empty object.
 
-#### patternProperties
+### "patternProperties"
 
 The value of "patternProperties" MUST be an object. Each property name
 of this object SHOULD be a valid regular expression, according to the
@@ -1947,7 +1933,7 @@ vocabulary) and "unevaluatedProperties" (in the Unevaluated vocabulary).
 Omitting this keyword has the same assertion behavior as
 an empty object.
 
-#### additionalProperties {#additionalProperties}
+### "additionalProperties" {#additionalProperties}
 
 The value of "additionalProperties" MUST be a valid JSON Schema.
 
@@ -1975,7 +1961,7 @@ checking the names in "properties" and the patterns in
 "patternProperties" against the instance property set.
 Implementations that do not support annotation collection MUST do so.[^13]
 
-#### propertyNames
+### "propertyNames"
 
 The value of "propertyNames" MUST be a valid JSON Schema.
 
@@ -1985,7 +1971,7 @@ Note the property name that the schema is testing will always be a string.
 
 Omitting this keyword has the same behavior as an empty schema.
 
-# A Vocabulary for Unevaluated Locations
+# Keywords for Unevaluated Locations
 
 The purpose of these keywords is to enable schema authors to apply
 subschemas to array items or object properties that have not been
@@ -2036,7 +2022,7 @@ vocabulary are notable exceptions:
   annotations from "properties", "patternProperties",
   "additionalProperties" and itself
 
-## unevaluatedItems
+## "unevaluatedItems"
 
 The value of "unevaluatedItems" MUST be a valid JSON Schema.
 
@@ -2072,7 +2058,7 @@ This annotation affects the behavior of "unevaluatedItems" in parent schemas.
 Omitting this keyword has the same assertion behavior as
 an empty schema.
 
-## unevaluatedProperties
+## "unevaluatedProperties"
 
 The value of "unevaluatedProperties" MUST be a valid JSON Schema.
 
@@ -2108,7 +2094,7 @@ This annotation affects the behavior of "unevaluatedProperties" in parent schema
 Omitting this keyword has the same assertion behavior as
 an empty schema.
 
-# A Vocabulary for Structural Validation
+# Keywords for Structural Validation
 
 Validation keywords in a schema impose requirements for successful validation of an
 instance.  These keywords are all assertions without any annotation behavior.
