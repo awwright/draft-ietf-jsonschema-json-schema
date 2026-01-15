@@ -2678,7 +2678,7 @@ sections for possible vulnerabilities introduced by automatically
 processing the instance string according to these keywords.
 
 
-## "contentEncoding">
+## "contentEncoding"
 
 If the instance value is a string, this property defines that the string
 SHOULD be interpreted as encoded binary data and decoded using the encoding
@@ -3573,7 +3573,7 @@ correlation in JSON structure.
 
 # Working with vocabularies
 
-## Best practices for vocabulary and meta-schema authors">
+## Best practices for vocabulary and meta-schema authors"
 
 Vocabulary authors should
 take care to avoid keyword name collisions if the vocabulary is intended
