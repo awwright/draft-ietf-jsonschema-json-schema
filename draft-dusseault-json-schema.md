@@ -1203,7 +1203,7 @@ reference a schema. As the values of "$ref" and "$dynamicRef" are URI
 References, this allows
 the possibility to externalise or divide a schema across multiple files,
 and provides the ability to validate recursive structures through
-self-reference.
+self-reference.[^6]
 
 The resolved URI produced by these keywords is not necessarily a network
 locator, only an identifier. A schema need not be downloadable from the
