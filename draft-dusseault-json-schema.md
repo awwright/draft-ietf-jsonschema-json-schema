@@ -1153,7 +1153,7 @@ The root schema of a JSON Schema document SHOULD contain an "$id" keyword
 with an absolute-URI ({{!RFC3986, Section 4.3}}; containing a scheme,
 but no fragment).
 
-### $anchor and $dynamicAnchor {#anchors}
+### "$anchor" and "$dynamicAnchor" {#anchors}
 
 Using JSON Pointer fragments requires knowledge of the structure of the schema.
 When writing schema documents with the intention to provide re-usable
@@ -1198,13 +1198,9 @@ raise an error if such usage is detected.
 
 ### "$ref" and "$dynamicRef" {#refs}
 
-The "$ref" keyword is an applicator that is used to reference a statically
-identified schema.  Its results are the results of the referenced schema.[^6]
-
- "$ref" and "$dynamicRef" are applicator
-keywords, applying the referenced schema to the instance.
-
-As the values of "$ref" and "$dynamicRef" are URI References, this allows
+The "$ref" and "$dynamicRef" keywords are applicator keywords used to
+reference a schema. As the values of "$ref" and "$dynamicRef" are URI
+References, this allows
 the possibility to externalise or divide a schema across multiple files,
 and provides the ability to validate recursive structures through
 self-reference.
