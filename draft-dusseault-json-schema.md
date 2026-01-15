@@ -14,7 +14,6 @@ pi: [toc, sortrefs, symrefs]
 
 author:
  -
-    title: Editor
     name: Lisa Dusseault
     email: lisa@rtfm.com
  -
@@ -55,9 +54,9 @@ for "application/json" documents.
 
 ...
 
-JSON Schema is a JSON media type for defining the structure of JSON data. JSON Schema
-is intended to define validation, documentation, hyperlink navigation, and interaction
-control of JSON data.
+JSON Schema is a JSON media type for defining the validity of instances of JSON data.
+JSON Schema is intended to define validation, documentation, hyperlink navigation,
+and interaction control of JSON data.
 
 This specification defines JSON Schema core terminology and mechanisms, including
 pointing to another JSON Schema by reference,
@@ -266,7 +265,7 @@ and its companions, are free to define other behaviors as well.
 
 A JSON Schema MAY contain properties which are not schema keywords
 or are not recognized as schema keywords.
-The behavior of such keywords is governed by section {{<unrecognized}}.
+The behavior of such keywords is governed by {{unrecognized}}.
 
 Unknown keywords SHOULD be treated as annotations, where the value
 of the keyword is the value of the annotation.
@@ -362,8 +361,7 @@ with fragments are considered to be non-canonical.
 
 The root schema is the schema that comprises the entire JSON document
 in question.  The root schema is always a schema resource, where the
-URI is determined as described in section
-{{<initial-base}}.[^1]
+URI is determined as described in {{initial-base}}.[^1]
 
 Some keywords take schemas themselves, allowing JSON Schemas to be nested:
 
@@ -381,8 +379,7 @@ and the schema titled "root" is the root schema.
 
 As with the root schema, a subschema is either an object or a boolean.
 
-As discussed in section
-{{<id-keyword}}, a JSON Schema document
+As discussed in {{id-keyword}}, a JSON Schema document
 can contain multiple JSON Schema resources.  When used without qualification,
 the term "root schema" refers to the document's root schema.  In some
 cases, resource root schemas are discussed.  A resource's root schema
@@ -544,9 +541,9 @@ applicators (and therefore no subschemas) is reached.  The appropriate
 location in the instance is evaluated against the assertion and
 annotation keywords in the schema object.
 The interactions of those keyword results to produce the schema object
-results are governed by section {{<annot-assert}}, while the
+results are governed by {{annot-assert}}, while the
 relationship of subschema results to the results of the applicator
-keyword that applied them is described by section {{<applicators}}.
+keyword that applied them is described by {{applicators}}.
 
 Evaluation of a parent schema object can complete once all of its
 subschemas have been evaluated, although in some circumstances evaluation
@@ -683,7 +680,7 @@ to the assertion results of subschemas, but MUST NOT introduce new
 assertion conditions of their own.
 
 [Annotation](#annotations) results from subschemas
-are preserved in accordance with section {{<collect}}
+are preserved in accordance with {{collect}}
 so that applications can decide how to interpret multiple values.
 Applicator keywords do not play a direct role in this preservation.
 
@@ -922,8 +919,8 @@ Their purpose in the core vocabulary is to ensure that locations are
 available for certain purposes and will not be redefined by extension
 keywords.
 
-While these keywords do not directly affect results, as explained in section
-{{<non-schemas}} unrecognized
+While these keywords do not directly affect results, as explained in
+{{non-schemas}} unrecognized
 extension keywords that reserve locations for re-usable schemas may have
 undesirable interactions with references in certain circumstances.
 
@@ -1056,7 +1053,7 @@ that do not recognize the vocabulary SHOULD proceed with processing
 such schemas.  The value has no impact if the implementation
 understands the vocabulary.
 
-Per {{<extending}}, unrecognized
+Per {{extending}}, unrecognized
 keywords SHOULD be treated as annotations.
 This remains the case for keywords defined
 by unrecognized vocabularies.  It is not currently possible to distinguish
@@ -1242,8 +1239,8 @@ an identically named fragment with "$dynamicAnchor".
 Otherwise, its behavior is identical to "$ref", and no runtime
 resolution is needed.
 
-For a full example using these keyword, see appendix
-{{<recursive-example}}.[^7]
+For a full example using these keyword, see
+{{recursive-example}}.[^7]
 
 ### "$defs" {#defs}
 
@@ -1346,7 +1343,7 @@ schema and/or automatically associate a schema's "$id"-given URI, depending
 on the trust that the validator has in the schema.  Such URIs and schemas
 can be supplied to an implementation prior to processing instances, or may
 be noted within a schema document as it is processed, producing associations
-as shown in appendix {{<id-examples}}.
+as shown in {{id-examples}}.
 
 A schema MAY (and likely will) have multiple URIs, but there is no way for a
 URI to identify more than one schema. When multiple schemas try to identify
@@ -1499,7 +1496,7 @@ authors SHOULD NOT rely on such URIs, as using them may reduce interoperability.
 
 Further examples of such non-canonical URI construction, as well as
 the appropriate canonical URI-based fragments to use instead,
-are provided in appendix {{<id-examples}}.
+are provided in {{id-examples}}.
 
 ## Compound Documents
 
@@ -2274,7 +2271,7 @@ This keyword behaves as an annotation, which MAY be used by
 "{{contains}}".
 
 Omitting this keyword has the same behavior as a value of 1.
-Per section {{<default-behaviors}}, omitted keywords
+Per {{default-behaviors}}, omitted keywords
 MUST NOT produce annotation results.  However, as described
 in the section for "contains", the absence of this keyword's
 annotation causes "contains" to assume a value of 1.
@@ -3337,14 +3334,11 @@ The proposed MIME media type for JSON Schema is defined as follows:
 * Encoding considerations: Encoding considerations are
   identical to those specified for the "application/json"
   media type.  See JSON ({{!RFC8259}}).
-* Security considerations: See Section
-  {{<security}} above.
-* Interoperability considerations: See Sections
-  {{<language}},
-  {{<integers}},
-  {{<regex}} above.
-* Fragment identifier considerations: See Section
-  {{<fragments}}.
+* Security considerations: See {{security}} above.
+* Interoperability considerations: See {{language}},
+  {{integers}}, and
+  {{regex}} above.
+* Fragment identifier considerations: See {{fragments}}.
 
 ## application/schema-instance+json
 
@@ -3357,14 +3351,11 @@ a JSON Schema-specific media type is defined as follows:
 * Encoding considerations: Encoding considerations are
   identical to those specified for the "application/json"
   media type.  See JSON ({{!RFC8259}}).
-* Security considerations: See Section
-  {{<security}} above.
-* Interoperability considerations: See Sections
-  {{<language}},
-  {{<integers}},
-  {{<regex}} above.
-* Fragment identifier considerations: See Section
-  {{<fragments}}.
+* Security considerations: See {{security}} above.
+* Interoperability considerations: See {{language}},
+  {{integers}}, and
+  {{regex}} above.
+* Fragment identifier considerations: See {{fragments}}.
 
 --- back
 
@@ -3399,8 +3390,8 @@ to define plain name fragment identifiers.
 The schemas at the following URI-encoded JSON
 Pointers ({{!RFC6901}}, relative to the root schema) have the following
 base URIs, and are identifiable by any listed URI in accordance with
-sections {{<fragments}} and
-{{<embedded}} above.
+{{fragments}} and
+{{embedded}} above.
 
 
 * `#` (document root)
