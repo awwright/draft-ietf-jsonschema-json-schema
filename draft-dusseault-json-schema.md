@@ -54,8 +54,8 @@ for "application/json" documents.
 
 ...
 
-JSON Schema is a JSON media type for defining the validity of instances of JSON data.
-JSON Schema is intended to define validation, documentation, hyperlink navigation,
+JSON Schemas are JSON documents that describe and constrain other JSON documents.
+JSON Schema defines validation, documentation, hyperlink navigation,
 and interaction control of JSON data.
 
 This specification defines JSON Schema core terminology and mechanisms, including
@@ -77,16 +77,17 @@ be interpreted as defined in {{!RFC8259}}.
 
 # Overview
 
-JSON Schemas are JSON documents that describe and constrain other JSON documents.
-This specification defines JSON Schema keywords and behavior.  The specification
-registers the "application/schema+json" media type to identify a JSON Schema resource,
-and the "application/schema-instance+json" media type to identify a resource
-that can be validated against a JSON Schema.
+JSON Schemas are JSON documents that describe and constrain other JSON
+documents through keywords and keyword behaviors.  The specification
+registers the "application/schema+json" media type to identify a JSON Schema
+resource, and the "application/schema-instance+json" media type to identify
+a resource that can be validated against a JSON Schema.
 
 JSON Schema uses keywords to assert constraints on JSON instances or provide
-annotations with additional information.  Additional keywords are used to apply
-assertions and annotations to more complex JSON data structures, or based on
-some sort of condition.
+annotations with additional information.  Additional keywords combine other
+keywords or provide references to sub-schemas, features which allow more
+complex JSON data structures.
+In formal language theory, it is a context-free language.
 
 This document defines a core vocabulary of keywords that MUST be supported by any
 implementation.  Its keywords are each prefixed
@@ -110,7 +111,8 @@ consists of a list of keywords, together with their syntax and semantics.
 A dialect is defined as a set of vocabularies and their required support
 identified in a meta-schema.  Vocabularies, dialects and meta-schemas are not
 required features for most schema authors to understand, but must be understood
-by authors of meta-schemas and handled by implementors of validation software.
+by authors of meta-schemas and handled by implementors of validation or other
+JSON Schema processing software.
 
 JSON Schema can be extended either by defining additional vocabularies,
 or less formally by defining additional keywords outside of any vocabulary.
