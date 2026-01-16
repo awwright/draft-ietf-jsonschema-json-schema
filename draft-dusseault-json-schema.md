@@ -1199,11 +1199,12 @@ raise an error if such usage is detected.
 ### "$ref" and "$dynamicRef" {#refs}
 
 The "$ref" and "$dynamicRef" keywords are applicator keywords used to
-reference a schema. As the values of "$ref" and "$dynamicRef" are URI
-References, this allows
+reference a schema. Their results are the results of the referenced schema.[^6]
+
+As the values of "$ref" and "$dynamicRef" are URI References, this allows
 the possibility to externalise or divide a schema across multiple files,
 and provides the ability to validate recursive structures through
-self-reference.[^6]
+self-reference.
 
 The resolved URI produced by these keywords is not necessarily a network
 locator, only an identifier. A schema need not be downloadable from the
