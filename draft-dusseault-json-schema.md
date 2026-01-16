@@ -77,32 +77,19 @@ be interpreted as defined in {{!RFC8259}}.
 
 # Overview
 
-This document proposes a new media type "application/schema+json" to identify a JSON
-Schema for describing JSON data.
-It also proposes a further optional media type, "application/schema-instance+json",
-to provide additional integration features.
-JSON Schemas are themselves JSON documents.
-This, and related specifications, define keywords allowing authors to describe JSON
-data in several ways.
+JSON Schemas are JSON documents that describe and constrain other JSON documents.
+This specification defines JSON Schema keywords and behavior.  The specification
+registers the "application/schema+json" media type to identify a JSON Schema resource,
+and the "application/schema-instance+json" media type to identify a resource
+that can be validated against a JSON Schema.
 
-JSON Schema uses keywords to assert constraints on JSON instances or annotate those
-instances with additional information.  Additional keywords are used to apply
+JSON Schema uses keywords to assert constraints on JSON instances or provide
+annotations with additional information.  Additional keywords are used to apply
 assertions and annotations to more complex JSON data structures, or based on
 some sort of condition.
 
-To facilitate re-use, keywords can be organized into vocabularies. A vocabulary
-consists of a list of keywords, together with their syntax and semantics.
-A dialect is defined as a set of vocabularies and their required support
-identified in a meta-schema.
-
-JSON Schema can be extended either by defining additional vocabularies,
-or less formally by defining additional keywords outside of any vocabulary.
-Unrecognized individual keywords simply have their values collected as annotations,
-while the behavior with respect to an unrecognized vocabulary can be controlled
-when declaring which vocabularies are in use.
-
-This document defines a core vocabulary that MUST be supported by any
-implementation, and cannot be disabled.  Its keywords are each prefixed
+This document defines a core vocabulary of keywords that MUST be supported by any
+implementation.  Its keywords are each prefixed
 with a "$" character to emphasize their required nature.  This vocabulary
 is essential to the functioning of the "application/schema+json" media
 type, and is used to bootstrap the loading of other vocabularies.
@@ -116,10 +103,20 @@ or both.  While not part of the required core vocabulary, for maximum
 interoperability this additional vocabulary is included in this document
 and its use is strongly encouraged.
 
-Further vocabularies for purposes such as structural validation or
-hypermedia annotation are defined in other documents.  These other
-documents each define a dialect collecting the standard sets of
-vocabularies needed to write schemas for that document's purpose.
+## Vocabularies
+
+To facilitate re-use, keywords can be organized into vocabularies. A vocabulary
+consists of a list of keywords, together with their syntax and semantics.
+A dialect is defined as a set of vocabularies and their required support
+identified in a meta-schema.  Vocabularies, dialects and meta-schemas are not
+required features for most schema authors to understand, but must be understood
+by authors of meta-schemas and handled by implementors of validation software.
+
+JSON Schema can be extended either by defining additional vocabularies,
+or less formally by defining additional keywords outside of any vocabulary.
+Unrecognized individual keywords simply have their values treated as annotations,
+while the behavior with respect to an unrecognized vocabulary can be controlled
+when declaring which vocabularies are in use.
 
 # Definitions
 
@@ -490,12 +487,6 @@ Implementations MAY provide the ability to register or load handlers
 for vocabularies that they do not support directly.  The exact mechanism
 for registering and implementing such handlers is implementation-dependent.
 
-### Handling of unrecognized or unsupported keywords {#unrecognized}
-
-Implementations SHOULD treat keywords they do not recognize, or that
-they recognize but do not support, as annotations, where the value of
-the keyword is the value of the annotation.  Whether an implementation
-collects these annotations or not, they MUST otherwise ignore the keywords.
 
 ## Validation
 
@@ -551,6 +542,7 @@ may be short-circuited due to assertion results.  When annotations are
 being collected, some assertion result short-circuiting is not possible
 due to the need to examine all subschemas for annotation collection, including
 those that cannot further change the assertion result.
+
 
 ## Lexical Scope and Dynamic Scope {#scopes}
 
@@ -638,6 +630,13 @@ document.
 Note that when no such alternate approach is possible for a keyword,
 implementations that do not support annotation collections will not
 be able to support those keywords or vocabularies that contain them.
+
+## Handling unrecognized or unsupported keywords {#unrecognized}
+
+Implementations SHOULD treat keywords they do not recognize, or that
+they recognize but do not support, as annotations, where the value of
+the keyword is the value of the annotation.  Whether an implementation
+collects these annotations or not, they MUST otherwise ignore the keywords.
 
 ## Identifiers
 
