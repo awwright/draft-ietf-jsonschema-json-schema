@@ -87,7 +87,10 @@ JSON Schema uses keywords to assert constraints on JSON instances or provide
 annotations with additional information.  Additional keywords combine other
 keywords or provide references to sub-schemas, features which allow more
 complex JSON data structures.
-In formal language theory, it is a context-free language.
+
+In formal language theory, JSON Schema resembles a context-free language, as
+most keywords are context-free.  Thus, JSON instances can be validated quickly
+and simply, without I/O or querying data elsewhere in the same JSON instance.
 
 This document defines a core vocabulary of keywords that MUST be supported by any
 implementation.  Its keywords are each prefixed
