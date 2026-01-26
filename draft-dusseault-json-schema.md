@@ -199,8 +199,8 @@ When a schema is an object, it can be seen to be a schema from the '$schema'
 keyword in the object.  See below for special treatment of the boolean schemas.
 
 
-Schemas are used to validate instances ({{!instance}}), but each schema can itself
-be interpreted as an instance (see {{!meta-schemas}} for when and
+Schemas are used to validate [instances](#instance), but each schema can itself
+be interpreted as an instance (see [Meta-Schemas](#meta-schemas) for when and
 how this happens).
 
 Schema documents SHOULD always be given the media type "application/schema+json",
@@ -3271,7 +3271,7 @@ expectations.  In particular, in order to facilitate vocabulary use within
 non-public organizations, a vocabulary specification need not be published
 outside of its scope of use.
 
-## Meta-Schemas {#meta-schemas}
+## Meta-Schemas
 
 A schema that itself describes a schema is called a meta-schema.
 Meta-schemas are used to validate JSON Schemas and specify which vocabularies
