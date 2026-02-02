@@ -123,171 +123,102 @@ Unrecognized individual keywords simply have their values treated as annotations
 while the behavior with respect to an unrecognized vocabulary can be controlled
 when declaring which vocabularies are in use.
 
-# Definitions
+# Terminology
 
-## JSON Document
+These terms are all defined in the context of JSON Schema.  These quick
+definitions may not be enough to completely comprehend roles and uses, but may still
+provide a useful quick reference.
+
+**JSON Document**
 
 A JSON document is an information resource (series of octets) described by the
 application/json media type.
 
-In JSON Schema, the terms "JSON document", "JSON text", and "JSON value" are
-interchangeable because of the data model it defines.
+**Instance**
 
-JSON Schema is only defined over JSON documents. However, any document or memory
-structure that can be parsed into or processed according to the JSON Schema data
-model can be interpreted against a JSON Schema, including media types like
-{{?RFC7049}}.
+A JSON document to which a schema is applied is an *instance* of that schema.
 
-## Instance
+**Object**
 
-A JSON document to which a schema is applied is known as an "instance".
+*Object* is defined for JSON in {{!RFC8259}} and has the same meaning here.
 
-JSON Schema is defined over "application/json" or compatible documents,
-including media types with the "+json" structured syntax suffix.
+**Schema / Schema Document**
 
-Among these, this specification defines the "application/schema-instance+json"
-media type which defines handling for fragments in the URI.
+A JSON Schema document, or simply a *schema*, is a JSON document used to describe
+and constrain any instances of the schema.  As a JSON document, a schema may
+also be an instance of some meta-schema.
 
-### Instance Data Model {#data-model}
+**Keyword**
 
-JSON Schema interprets documents according to a data model. A JSON value
-interpreted according to this data model is called an "instance".
+JSON Schema works by defining keywords with specific behavior.  A *keyword* appears
+as a JSON *name* {{!RFC8259}}.  Not all JSON names in a schema are keywords, but
+all keywords have required behavior.
 
-An instance has one of six primitive types, and a range of possible values
-depending on the type:
+**Vocabulary**
 
-null
-: A JSON "null" value
-boolean
-: A "true" or "false" value, from the JSON "true" or "false" value
-object
-: An unordered set of properties mapping a string to an instance, from the JSON "object" value
-array
-: An ordered list of instances, from the JSON "array" value
-number
-: An arbitrary-precision, base-10 decimal number value, from the JSON "number" value
-string
-: A string of Unicode code points, from the JSON "string" value
+A *vocabulary* is a set of keywords that are defined to enable some
+functionality, particularly when JSON Schema is extended with external
+vocabularies.
 
-Whitespace and formatting concerns, including different lexical
-representations of numbers that are equal within the data model, are thus
-outside the scope of JSON Schema.  JSON Schema
-[vocabularies](#vocabulary) that wish
-to work with such differences in lexical representations SHOULD define
-keywords to precisely interpret formatted strings within the data model
-rather than relying on having the original JSON representation Unicode
-characters available.
+**Meta-Schema**
 
-Since an object cannot have two properties with the same key, behavior for a
-JSON document that tries to define two properties with
-the same key in a single object is undefined.
+A *meta-schema* describes and constrains schemas which may be instances of the
+meta-schema.
 
-Note that JSON Schema vocabularies are free to define their own extended
-type system.  This should not be confused with the core data model types
-defined here.  As an example, "integer" is a reasonable type for a
-vocabulary to define as a value for a keyword, but the data model
-makes no distinction between integers and other numbers.
+**Root schema**
 
-### Instance Equality
+The root schema is the schema that comprises the entire JSON document
+in question.  It distinguishes
 
-Two JSON instances are said to be equal if and only if they are of the same type
-and have the same value according to the data model. Specifically, this means:
+**Subschema**
 
-* both are null; or
-* both are true; or
-* both are false; or
-* both are strings, and are the same codepoint-for-codepoint; or
-* both are numbers, and have the same mathematical value; or
-* both are arrays, and have an equal value item-for-item; or
-* both are objects, and each property in one has exactly one property with
-  a key equal to the other's, and that other property has an equal
-  value.
+A subschema relates to a root schema, defining and constraining part of the
+instances of the root schema.
 
-Implied in this definition is that arrays must be the same length,
-objects must have the same number of members,
-properties in objects are unordered,
-there is no way to define multiple properties with the same key,
-and mere formatting differences (indentation, placement of commas, trailing
-zeros) are insignificant.
+**Schema Resource**
 
-### Non-JSON Instances
+A JSON *Schema resource* is tied to a URI.  It is a schema which is
+canonically identified (in the sense of {{?RFC6596}}) by an
+absolute URI ({{!RFC3986, Section 4.3}}).
 
-It is possible to use JSON Schema with a superset of the JSON Schema data model,
-where an instance may be outside any of the six JSON data types.
 
-In this case, annotations still apply; but most validation keywords will not be useful,
-as they will always pass or always fail.
+# Overall Definitions and Requirements
 
-A custom vocabulary may define support for a superset of the core data model.
-The schema itself may only be expressible in this superset;
-for example, to make use of the "const" keyword.
+This section is the start of normative requirements especially for validation
+implementors.  However, a practitioner
+may wish to check the basic meaning of terms defined above and skip to
+{{keyword-behaviors}} where specific keywords and purposes begin to be defined.
 
 ## JSON Schema Documents {#schema-document}
 
-A JSON Schema document, or simply a schema, is a JSON document used to describe
-an instance.
-A schema can itself be interpreted as an instance, but SHOULD always be given
-the media type "application/schema+json" rather than
-"application/schema-instance+json".  The "application/schema+json" media
-type is defined to offer a superset of the
-fragment identifier syntax and semantics provided by
-"application/schema-instance+json".
+A JSON Schema, with its specific rules or constraints to describe and
+validate JSON data, is represented in digital form as a JSON schema document.
 
-A JSON Schema MUST be an object or a boolean.
+A JSON Schema MUST be an *object* or a boolean.
+When a schema is an object, it can be seen to be a schema from the '$schema'
+keyword in the object.  See below for special treatment of the boolean schemas.
 
-### JSON Schema Objects and Keywords
 
-Object properties that are applied to the instance are called keywords,
-or schema keywords.  Broadly speaking, keywords fall into one
-of five categories:
+Schemas are used to validate [instances](#instance), but each schema can itself
+be interpreted as an instance (see [Meta-Schemas](#meta-schemas) for when and
+how this happens).
 
-identifiers
-: control schema identification through setting a URI
-  for the schema and/or changing how the base URI is determined
-assertions
-: produce a boolean result when applied to an instance
-annotations
-: attach information to an instance for application use
-applicators
-: apply one or more subschemas to a particular location
-  in the instance, and combine or modify their results
-reserved locations
-: do not directly affect results, but reserve a place
-  for a specific purpose to ensure interoperability
+Schema documents SHOULD always be given the media type "application/schema+json",
+even when playing the role of an instance.
 
-Keywords may fall into multiple categories, although applicators
-SHOULD only produce assertion results based on their subschemas'
-results.  They should not define additional constraints independent
-of their subschemas.
+### Trivial schema documents
 
-Keywords which are properties within the same schema object are referred to as adjacent keywords.
-
-Extension keywords, meaning those defined outside of this document
-and its companions, are free to define other behaviors as well.
-
-A JSON Schema MAY contain properties which are not schema keywords
-or are not recognized as schema keywords.
-The behavior of such keywords is governed by {{unrecognized}}.
-
-Unknown keywords SHOULD be treated as annotations, where the value
-of the keyword is the value of the annotation.
-
-An empty schema is a JSON Schema with no properties, or only unknown
-properties.
-
-### Boolean JSON Schemas
-
-The boolean schema values "true" and "false" are trivial schemas that
-always produce themselves as assertion results, regardless of the
-instance value.  They never produce annotation results.
-
-These boolean schemas exist to clarify schema author intent and
+The schema values "true"
+and "false" are trivial schemas that always produce themselves as assertion
+results, regardless of the instance that is validated with the boolean schema.
+The trivial boolean schemas exist to clarify schema author intent and
 facilitate schema processing optimizations.  They behave identically
 to the following schema objects (where "not" is part of the
 subschema application vocabulary defined in this document).
 
 true
 : Always passes validation, as if the empty schema {}
+
 false
 : Always fails validation, as if the schema { "not": {} }
 
@@ -295,59 +226,6 @@ While the empty schema object is unambiguous, there are many
 possible equivalents to the "false" schema.  Using the boolean
 values ensures that the intent is clear to both human readers
 and implementations.
-
-### Schema Vocabularies
-
-A schema vocabulary, or simply a vocabulary, is a set of keywords,
-their syntax, and their semantics.  A vocabulary is generally organized
-around a particular purpose.  Different uses of JSON Schema, such
-as validation, hypermedia, or user interface generation, will
-involve different sets of vocabularies.
-
-Vocabularies are the primary unit of re-use in JSON Schema, as schema
-authors can indicate what vocabularies are required or optional in
-order to process the schema.  Since vocabularies are identified by URIs
-in the meta-schema, generic implementations can load extensions to support
-previously unknown vocabularies.  While keywords can be supported outside
-of any vocabulary, there is no analogous mechanism to indicate individual
-keyword usage.
-
-A schema vocabulary can be defined by anything from an informal description
-to a standards proposal, depending on the audience and interoperability
-expectations.  In particular, in order to facilitate vocabulary use within
-non-public organizations, a vocabulary specification need not be published
-outside of its scope of use.
-
-### Meta-Schemas {#meta-schema}
-
-A schema that itself describes a schema is called a meta-schema.
-Meta-schemas are used to validate JSON Schemas and specify which vocabularies
-they are using.
-
-Typically, a meta-schema will specify a set of vocabularies, and validate
-schemas that conform to the syntax of those vocabularies.  However, meta-schemas
-and vocabularies are separate in order to allow meta-schemas to validate
-schema conformance more strictly or more loosely than the vocabularies'
-specifications call for.  Meta-schemas may also describe and validate
-additional keywords that are not part of a formal vocabulary.
-
-#### Default JSON Schema Dialect
-
-The current URI for the default JSON Schema dialect meta-schema is
-<eref target="https://json-schema.org/draft/2020-12/schema"/>.
-For schema author convenience, this meta-schema describes a dialect
-consisting of all vocabularies
-defined in this specification,
-as well as two former keywords which are reserved for a transitional period.
-Individual vocabulary and vocabulary meta-schema URIs are given for
-each section below.  Certain vocabularies are optional to support, which
-is explained in detail in the relevant sections.
-
-Updated vocabulary and meta-schema URIs MAY be published between
-specification drafts in order to correct errors.  Implementations
-SHOULD consider URIs dated after this specification draft and
-before the next to indicate the same syntax and semantics
-as those listed here.
 
 ### Root Schema and Subschemas and Resources {#root}
 
@@ -361,8 +239,7 @@ to the primary resource.  This can occur with the empty fragment,
 or when one schema resource is embedded in another.  Any such URIs
 with fragments are considered to be non-canonical.
 
-The root schema is the schema that comprises the entire JSON document
-in question.  The root schema is always a schema resource, where the
+The root schema is always a schema resource, where the
 URI is determined as described in {{initial-base}}.[^1]
 
 Some keywords take schemas themselves, allowing JSON Schemas to be nested:
@@ -391,7 +268,119 @@ if the resource were to be extracted to a standalone JSON Schema document.
 Whether multiple schema resources are embedded or linked with a reference,
 they are processed in the same way, with the same available behaviors.
 
-# Fragment Identifiers {#fragments}
+## Instance
+
+An instance is a JSON value or document evaluated against a schema.
+An instance has one of six primitive types, and a range of possible values
+depending on the type:
+
+null
+: A JSON "null" value
+
+boolean
+: A JSON "true" or "false" value
+
+object
+: An unordered set of properties mapping a string to an instance, the JSON "object" value
+
+array
+: An ordered list of instances, with the JSON "array" value
+
+number
+: An arbitrary-precision, base-10 decimal number value, from the JSON "number" value
+
+string
+: A string of Unicode code points, from the JSON "string" value
+
+
+Whitespace and formatting concerns, including different lexical
+representations of numbers that are equal within the data model, are
+outside the scope of JSON Schema.  JSON Schema
+[vocabularies](#vocabularies) that wish
+to work with such differences in lexical representations SHOULD define
+keywords to precisely interpret formatted strings within the data model
+rather than relying on having the original JSON representation Unicode
+characters available.
+
+Since an object cannot have two properties with the same key, behavior for a
+JSON document that tries to define two properties with
+the same key in a single object is undefined.
+
+Note that JSON Schema vocabularies are free to define their own extended
+type system.  This should not be confused with the core types
+defined here.  As an example, "integer" is a reasonable type for a
+vocabulary to define as a value for a keyword, but the data model
+makes no distinction between integers and other numbers.
+
+### Instance Equality
+
+Two JSON instances are said to be equal if and only if they are of the same type
+and have the same value according to the data model. Specifically, this means:
+
+* both are null; or
+* both are true; or
+* both are false; or
+* both are strings, and are the same codepoint-for-codepoint; or
+* both are numbers, and have the same mathematical value; or
+* both are arrays, and have an equal value item-for-item; or
+* both are objects, and each property in one has exactly one property with
+  a key equal to the other's, and that other property has an equal
+  value.
+
+Implied in this definition is that arrays must be the same length,
+objects must have the same number of members,
+properties in objects are unordered,
+there is no way to define multiple properties with the same key,
+and mere formatting differences (indentation, placement of commas, trailing
+zeros) are insignificant.
+
+
+## Keywords
+
+Object properties that are applied to the instance are called keywords,
+or schema keywords.  Broadly speaking, keywords fall into one
+of five categories:
+
+identifiers
+: control schema identification through setting a URI
+  for the schema and/or changing how the base URI is determined
+
+assertions
+: produce a boolean result when applied to an instance
+
+annotations
+: attach information to an instance for application use
+
+applicators
+: apply one or more subschemas to a particular location
+  in the instance, and combine or modify their results
+
+reserved locations
+: do not directly affect results, but reserve a place
+  for a specific purpose to ensure interoperability
+
+Keywords may fall into multiple categories, although applicators
+SHOULD only produce assertion results based on their subschemas'
+results.  They should not define additional constraints independent
+of their subschemas.
+
+Keywords which are properties within the same schema object are referred to as adjacent keywords.
+
+Extension keywords, meaning those defined outside of this document
+and its companions, are free to define other behaviors as well.
+
+A JSON Schema MAY contain properties which are not schema keywords
+or are not recognized as schema keywords.
+The behavior of such keywords is governed by {{unrecognized}}.
+
+Unknown keywords SHOULD be treated as annotations, where the value
+of the keyword is the value of the annotation.
+
+An empty schema is a JSON Schema with no properties, or only unknown
+properties.
+
+
+## Fragment Identifiers {#fragments}
 
 In accordance with section 3.1 of {{!RFC6839}},
 the syntax and semantics of fragment identifiers specified for
@@ -421,22 +410,22 @@ Defining and referencing a plain name fragment identifier within an
 "application/schema+json" document are specified
 in the ["$anchor" keyword](#anchors) section.
 
-# General Considerations
+## Other General Considerations
 
-## Range of JSON Values
+### Range of JSON Values
 
 An instance may be any valid JSON value as defined by JSON ({{!RFC8259}}).
 JSON Schema imposes no restrictions on type: JSON Schema can describe any JSON
 value, including, for example, null.
 
-## Programming Language Independence {#language}
+### Programming Language Independence {#language}
 
 JSON Schema is programming language agnostic, and supports the full range of
 values described in the data model.
 Be aware, however, that some languages and JSON parsers may not be able to
 represent in memory the full range of values describable by JSON.
 
-## Mathematical Integers {#integers}
+### Mathematical Integers {#integers}
 
 Some programming languages and parsers use different internal representations
 for floating point numbers than they do for integers.
@@ -444,42 +433,7 @@ for floating point numbers than they do for integers.
 For consistency, integer JSON numbers SHOULD NOT be encoded with a fractional
 part.
 
-## Regular Expressions {#regex-interop}
-
-Keywords MAY use regular expressions to express constraints, or constrain
-the instance value to be a regular expression.
-These regular expressions SHOULD be valid according to the regular expression
-dialect described in {{ECMA262}}, Section 21.2.1.
-
-Unless otherwise specified by a keyword, regular expressions MUST NOT be
-considered to be implicitly anchored at either end.  All regular expression
-keywords in this specification and its companion documents are un-anchored.
-
-Regular expressions SHOULD be built with the "u" flag (or equivalent) to provide
-Unicode support, or processed in such a way which provides Unicode support as
-defined by ECMA-262.
-
-Furthermore, given the high disparity in regular expression constructs support,
-schema authors SHOULD limit themselves to the following regular expression
-tokens:
-
-* individual Unicode characters, as defined by the
-  JSON specification ({{!RFC8259}});
-* simple character classes (\[abc\]), range character classes (\[a-z\]);
-* complemented character classes (\[^abc\], \[^a-z\]);
-* simple quantifiers: "+" (one or more), "\*" (zero or more), "?" (zero or
-  one), and their lazy versions ("+?", "\*?", "??");
-* range quantifiers: "{x}" (exactly x occurrences), "{x,y}" (at least x, at
-  most y, occurrences), {x,} (x occurrences or more), and their lazy
-  versions;
-* the beginning-of-input ("^") and end-of-input ("$") anchors;
-* simple grouping ("(...)") and alternation ("\|").
-
-Finally, implementations MUST NOT take regular expressions to be
-anchored, neither at the beginning nor at the end. This means, for instance,
-the pattern "es" matches "expression".
-
-## Extending JSON Schema {#extending}
+### Requirements for handling extensions {#extending}
 
 Additional schema keywords and schema vocabularies MAY be defined
 by any entity.  Save for explicit agreement, schema authors SHALL NOT
@@ -493,7 +447,7 @@ for vocabularies that they do not support directly.  The exact mechanism
 for registering and implementing such handlers is implementation-dependent.
 
 
-## Validation
+### Validation
 
 JSON Schema validation asserts constraints on the structure of instance data.
 An instance location that satisfies all asserted constraints is then
@@ -514,441 +468,10 @@ as an annotation, but can optionally be used as an assertion.  The
 {{content}} keywords are annotations for working with documents
 embedded as JSON strings.
 
-
-# Keyword Behaviors
-
-JSON Schema keywords fall into several general behavior categories.
-Assertions validate that an instance satisfies constraints, producing
-a boolean result.  Annotations attach information that applications
-may use in any way they see fit.
-Applicators apply subschemas to parts of the instance and combine
-their results.
-
-Extension keywords SHOULD stay within these categories, keeping in mind
-that annotations in particular are extremely flexible.  Complex behavior
-is usually better delegated to applications on the basis of annotation
-data than implemented directly as schema keywords.  However, extension
-keywords MAY define other behaviors for specialized purposes.
-
-Evaluating an instance against a schema involves processing all of the
-keywords in the schema against the appropriate locations within the instance.
-Typically, applicator keywords are processed until a schema object with no
-applicators (and therefore no subschemas) is reached.  The appropriate
-location in the instance is evaluated against the assertion and
-annotation keywords in the schema object.
-The interactions of those keyword results to produce the schema object
-results are governed by {{annot-assert}}, while the
-relationship of subschema results to the results of the applicator
-keyword that applied them is described by {{applicators}}.
-
-Evaluation of a parent schema object can complete once all of its
-subschemas have been evaluated, although in some circumstances evaluation
-may be short-circuited due to assertion results.  When annotations are
-being collected, some assertion result short-circuiting is not possible
-due to the need to examine all subschemas for annotation collection, including
-those that cannot further change the assertion result.
-
-
-## Lexical Scope and Dynamic Scope {#scopes}
-
-While most JSON Schema keywords can be evaluated on their own,
-or at most need to take into account the values or results of
-adjacent keywords in the same schema object, a few have more
-complex behavior.
-
-The lexical scope of a keyword is determined by the nested JSON
-data structure of objects and arrays.  The largest such scope
-is an entire schema document.  The smallest scope is a single
-schema object with no subschemas.
-
-Keywords MAY be defined with a partial value, such as a URI-reference,
-which must be resolved against another value, such as another
-URI-reference or a full URI, which is found through the lexical
-structure of the JSON document.  The "$id", "$ref", and
-"$dynamicRef" core keywords, and the "base" JSON Hyper-Schema
-keyword, are examples of this sort of behavior.
-
-Note that some keywords, such as "$schema", apply to the lexical
-scope of the entire schema resource, and therefore MUST only
-appear in a schema resource's root schema.
-
-Other keywords may take into account the dynamic scope that
-exists during the evaluation of a schema, typically together
-with an instance document.
-The outermost dynamic scope is the schema object at
-which processing begins, even if it is not a schema resource root.
-The path from this root schema to any particular keyword (that
-includes any "$ref" and "$dynamicRef" keywords that may have
-been resolved) is considered the keyword's "validation path."
-
-Lexical and dynamic scopes align until a reference keyword
-is encountered.  While following the reference keyword moves processing
-from one lexical scope into a different one, from the perspective
-of dynamic scope, following a reference is no different from descending
-into a subschema present as a value.  A keyword on the far side of
-that reference that resolves information through the dynamic scope
-will consider the originating side of the reference to be their
-dynamic parent, rather than examining the local lexically enclosing parent.
-
-The concept of dynamic scope is primarily used with "$dynamicRef" and
-"$dynamicAnchor", and should be considered an advanced feature
-and used with caution when defining additional keywords.  It also appears
-when reporting errors and collected annotations, as it may be possible
-to revisit the same lexical scope repeatedly with different dynamic
-scopes.  In such cases, it is important to inform the user of the
-dynamic path that produced the error or annotation.
-
-## Keyword Interactions
-
-Keyword behavior MAY be defined in terms of the annotation results
-of [subschemas](#root) and/or adjacent keywords
-(keywords within the same schema object) and their subschemas.
-Such keywords MUST NOT result in a circular dependency.
-Keywords MAY modify their behavior based on the presence or absence
-of another keyword in the same
-[schema object](#schema-document).
-
-## Default Behaviors
-
-A missing keyword MUST NOT produce a false assertion result, MUST
-NOT produce annotation results, and MUST NOT cause any other schema
-to be evaluated as part of its own behavioral definition.
-However, given that missing keywords do not contribute annotations,
-the lack of annotation results may indirectly change the behavior
-of other keywords.
-
-In some cases, the missing keyword assertion behavior of a keyword is
-identical to that produced by a certain value, and keyword definitions
-SHOULD note such values where known.  However, even if the value which
-produces the default behavior would produce annotation results if
-present, the default behavior still MUST NOT result in annotations.
-
-Because annotation collection can add significant cost in terms of both
-computation and memory, implementations MAY opt out of this feature.
-Keywords that are specified in terms of collected annotations SHOULD
-describe reasonable alternate approaches when appropriate.
-This approach is demonstrated by the
-{{<<items}} and
-{{<<additionalProperties}} keywords in this
-document.
-
-Note that when no such alternate approach is possible for a keyword,
-implementations that do not support annotation collections will not
-be able to support those keywords or vocabularies that contain them.
-
-## Handling unrecognized or unsupported keywords {#unrecognized}
-
-Implementations SHOULD treat keywords they do not recognize, or that
-they recognize but do not support, as annotations, where the value of
-the keyword is the value of the annotation.  Whether an implementation
-collects these annotations or not, they MUST otherwise ignore the keywords.
-
-## Identifiers
-
-Identifiers define URIs for a schema, or affect how such URIs are
-resolved in [schema references](#refs), or both.
-The Core vocabulary defined in this document defines several
-identifying keywords, most notably "$id".
-
-Canonical schema URIs MUST NOT change while processing an instance, but
-keywords that affect URI-reference resolution MAY have behavior that
-is only fully determined at runtime.
-
-While custom identifier keywords are possible, vocabulary designers should
-take care not to disrupt the functioning of core keywords. For example,
-the "$dynamicAnchor" keyword in this specification limits its URI resolution
-effects to the matching "$dynamicRef" keyword, leaving the behavior
-of "$ref" undisturbed.
-
-## Applicators
-
-Applicators allow for building more complex schemas than can be accomplished
-with a single schema object.  Evaluation of an instance against a
-[schema document](#schema-document) begins by applying
-the [root schema](#root) to the complete instance
-document.  From there, keywords known as applicators are used to determine
-which additional schemas are applied.  Such schemas may be applied in-place
-to the current location, or to a child location.
-
-The schemas to be applied may be present as subschemas comprising all or
-part of the keyword's value.  Alternatively, an applicator may refer to
-a schema elsewhere in the same schema document, or in a different one.
-The mechanism for identifying such referenced schemas is defined by the
-keyword.
-
-Applicator keywords also define how subschema or referenced schema
-boolean [assertion](#assertions)
-results are modified and/or combined to produce the boolean result
-of the applicator.  Applicators may apply any boolean logic operation
-to the assertion results of subschemas, but MUST NOT introduce new
-assertion conditions of their own.
-
-[Annotation](#annotations) results from subschemas
-are preserved in accordance with {{collect}}
-so that applications can decide how to interpret multiple values.
-Applicator keywords do not play a direct role in this preservation.
-
-preserved along with the instance location and the location of
-the schema keyword, so that applications can decide how to
-interpret multiple values.
-
-### Referenced and Referencing Schemas
-
-As noted in {{applicators}}, an applicator keyword may
-refer to a schema to be applied, rather than including it as a
-subschema in the applicator's value.  In such situations, the
-schema being applied is known as the referenced schema, while
-the schema containing the applicator keyword is the referencing schema.
-
-While root schemas and subschemas are static concepts based on a
-schema's position within a schema document, referenced and referencing
-schemas are dynamic.  Different pairs of schemas may find themselves
-in various referenced and referencing arrangements during the evaluation
-of an instance against a schema.
-
-For some by-reference applicators, such as
-["$ref"](#refs), the referenced schema can be determined
-by static analysis of the schema document's lexical scope.  Others,
-such as "$dynamicRef" (with "$dynamicAnchor"), may make use of dynamic
-scoping, and therefore only be resolvable in the process of evaluating
-the schema with an instance.
-
-## Assertions
-
-JSON Schema can be used to assert constraints on a JSON document, which
-either passes or fails the assertions.  This approach can be used to validate
-conformance with the constraints, or document what is needed to satisfy them.
-
-JSON Schema implementations produce a single boolean result when evaluating
-an instance against schema assertions.
-
-An instance can only fail an assertion that is present in the schema.
-
-### Assertions and Instance Primitive Types
-
-Most assertions only constrain values within a certain
-primitive type.  When the type of the instance is not of the type
-targeted by the keyword, the instance is considered to conform
-to the assertion.
-
-For example, the "maxLength" keyword from the companion
-validation vocabulary ({{?I-D.bhutton-json-schema-validation}}):
-will only restrict certain strings
-(that are too long) from being valid.  If the instance is a number,
-boolean, null, array, or object, then it is valid against this assertion.
-
-This behavior allows keywords to be used more easily with instances
-that can be of multiple primitive types.  The companion validation
-vocabulary also includes a "type" keyword which can independently
-restrict the instance to one or more primitive types.  This allows
-for a concise expression of use cases such as a function that might
-return either a string of a certain length or a null value:
-
-~~~ json
-{
-    "type": ["string", "null"],
-    "maxLength": 255
-}
-~~~
-
-If "maxLength" also restricted the instance type to be a string,
-then this would be substantially more cumbersome to express because
-the example as written would not actually allow null values.
-Each keyword is evaluated separately unless explicitly specified
-otherwise, so if "maxLength" restricted the instance to strings,
-then including "null" in "type" would not have any useful effect.
-
-## Annotations
-
-JSON Schema can annotate an instance with information, whenever the instance
-validates against the schema object containing the annotation, and all of its
-parent schema objects.  The information can be a simple value, or can be
-calculated based on the instance contents.
-
-Annotations are attached to specific locations in an instance.
-Since many subschemas can be applied to any single
-location, applications may need to decide how to handle differing
-annotation values being attached to the same instance location by
-the same schema keyword in different schema objects.
-
-Unlike assertion results, annotation data can take a wide variety of forms,
-which are provided to applications to use as they see fit.  JSON Schema
-implementations are not expected to make use of the collected information
-on behalf of applications.
-
-Unless otherwise specified, the value of an annotation keyword
-is the keyword's value.  However, other behaviors are possible.
-For example, JSON Hyper-Schema's ({{?I-D.handrews-json-schema-hyperschema}})
-"links" keyword is a complex annotation that produces a value based
-in part on the instance data.
-
-While "short-circuit" evaluation is possible for assertions, collecting
-annotations requires examining all schemas that apply to an instance
-location, even if they cannot change the overall assertion result.
-The only exception is that subschemas of a schema object that has
-failed validation MAY be skipped, as annotations are not retained
-for failing schemas.
-
-### Collecting Annotations {#collect}
-
-Annotations are collected by keywords that explicitly define
-annotation-collecting behavior.  Note that boolean schemas cannot
-produce annotations as they do not make use of keywords.
-
-A collected annotation MUST include the following information:
-
-* The name of the keyword that produces the annotation
-* The instance location to which it is attached, as a JSON Pointer
-* The schema location path, indicating how reference keywords
-  such as "$ref" were followed to reach the absolute schema location.
-* The absolute schema location of the attaching keyword, as a URI.
-  This MAY be omitted if it is the same as the schema location path
-  from above.
-* The attached value(s)
-
-#### Distinguishing Among Multiple Values
-
-Applications MAY make decisions on which of multiple annotation values
-to use based on the schema location that contributed the value.
-This is intended to allow flexible usage.  Collecting the schema location
-facilitates such usage.
-
-For example, consider this schema, which uses annotations and assertions from
-the validation specification ({{?I-D.bhutton-json-schema-validation}}):
-
-Note that some lines are wrapped for clarity.
-
-~~~ json
-{
-  "title": "Feature list",
-  "type": "array",
-  "prefixItems": [
-    {
-      "title": "Feature A",
-      "properties": {
-        "enabled": {
-          "$ref": "#/$defs/enabledToggle",
-          "default": true
-        }
-      }
-    },
-    {
-      "title": "Feature B",
-      "properties": {
-        "enabled": {
-          "description": "If set to null, Feature B inherits the enabled value from Feature A",
-          "$ref": "#/$defs/enabledToggle"
-        }
-      }
-    }
-  ],
-  "$defs": {
-    "enabledToggle": {
-      "title": "Enabled",
-      "description": "Whether the feature is enabled (true), disabled (false), or under automatic control (null)",
-      "type": ["boolean", "null"],
-      "default": null
-    }
-  }
-}
-~~~
-
-In this example, both Feature A and Feature B make use of the re-usable
-"enabledToggle" schema.  That schema uses the "title", "description",
-and "default" annotations.  Therefore the application has to decide how
-to handle the additional "default" value for Feature A, and the additional
-"description" value for Feature B.
-
-The application programmer and the schema author need to agree on the
-usage.  For this example, let's assume that they agree that the most
-specific "default" value will be used, and any additional, more generic
-"default" values will be silently ignored.  Let's also assume that they
-agree that all "description" text is to be used, starting with the most
-generic, and ending with the most specific.  This requires the schema
-author to write descriptions that work when combined in this way.
-
-The application can use the schema location path to determine which
-values are which.  The values in the feature's immediate "enabled"
-property schema are more specific, while the values under the re-usable
-schema that is referenced to with "$ref" are more generic.  The schema
-location path will show whether each value was found by crossing a
-"$ref" or not.
-
-Feature A will therefore use a default value of true, while Feature B
-will use the generic default value of null.  Feature A will only
-have the generic description from the "enabledToggle" schema, while
-Feature B will use that description, and also append its locally
-defined description that explains how to interpret a null value.
-
-Note that there are other reasonable approaches that a different application
-might take.  For example, an application may consider the presence of
-two different values for "default" to be an error, regardless of their
-schema locations.
-
-#### Annotations and Assertions {#annot-assert}
-
-Schema objects that produce a false assertion result MUST NOT
-produce any annotation results, whether from their own keywords
-or from keywords in subschemas.
-
-Note that the overall schema results may still include annotations
-collected from other schema locations.  Given this schema:
-
-~~~ json
-{
-    "oneOf": [
-        {
-            "title": "Integer Value",
-            "type": "integer"
-        },
-        {
-            "title": "String Value",
-            "type": "string"
-        }
-    ]
-}
-~~~
-
-Against the instance `"This is a string"`, the
-title annotation "Integer Value" is discarded because the type assertion
-in that schema object fails.  The title annotation "String Value"
-is kept, as the instance passes the string type assertions.
-
-## Reserved Locations
-
-A fourth category of keywords simply reserve a location to hold re-usable
-components or data of interest to schema authors that is not suitable
-for re-use.  These keywords do not affect validation or annotation results.
-Their purpose in the core vocabulary is to ensure that locations are
-available for certain purposes and will not be redefined by extension
-keywords.
-
-While these keywords do not directly affect results, as explained in
-{{non-schemas}} unrecognized
-extension keywords that reserve locations for re-usable schemas may have
-undesirable interactions with references in certain circumstances.
-
-## Loading Instance Data
-
-While none of the vocabularies defined as part of this or the associated documents
-define a keyword which may target and/or load instance data, it is possible that
-other vocabularies may wish to do so.
-
-Keywords MAY be defined to use JSON Pointers or Relative JSON Pointers to examine
-parts of an instance outside the current evaluation location.
-
-Keywords that allow adjusting the location using a Relative JSON Pointer SHOULD
-default to using the current location if a default is desireable.
-
 # Core Keywords
 
 Core keywords MUST be implemented by any processor indicating support
 for the "application/jsonschema+json" media type.
-
-Meta-schemas
-that use the ["$vocabulary"](#vocabulary) keyword
-to declare the vocabularies in use MUST explicitly list the Core vocabulary,
-which MUST have a value of true indicating that it is required.
 
 The behavior of a false value for this vocabulary (and only this
 vocabulary) is undefined, as is the behavior when "$vocabulary"
@@ -957,8 +480,7 @@ is RECOMMENDED that implementations detect these cases and raise
 an error when they occur.  It is not meaningful to declare that
 a meta-schema optionally uses Core.
 
-Meta-schemas that do not use "$vocabulary" MUST be considered to
-require the Core vocabulary as if its URI were present with a value of true.
+
 
 The current URI for the Core vocabulary is:
 
@@ -972,35 +494,6 @@ While the "$" prefix is not formally reserved for the Core vocabulary,
 it is RECOMMENDED that extension keywords (in vocabularies or otherwise)
 begin with a character other than "$" to avoid possible future collisions.
 
-## Meta-Schemas and Vocabularies {#vocabulary}
-
-Two concepts, meta-schemas and vocabularies, are used to inform an implementation
-how to interpret a schema.  Every schema has a meta-schema, which can be declared
-using the "$schema" keyword.
-
-The meta-schema serves two purposes:
-
-1. Declaring the vocabularies in use
-    * The "$vocabulary" keyword, when it appears in a meta-schema, declares
-      which vocabularies are available to be used in schemas that refer
-      to that meta-schema.  Vocabularies define keyword semantics,
-      as well as their general syntax.
-2. Describing valid schema syntax
-    * A schema MUST successfully validate against its meta-schema, which
-      constrains the syntax of the available keywords.  The syntax described
-      is expected to be compatible with the vocabularies declared; while
-      it is possible to describe an incompatible syntax, such a meta-schema
-      would be unlikely to be useful.
-
-Meta-schemas are separate from vocabularies to allow for
-vocabularies to be combined in different ways, and for meta-schema authors
-to impose additional constraints such as forbidding certain keywords, or
-performing unusually strict syntactical validation, as might be done
-during a development and testing cycle.  Each vocabulary typically identifies
-a meta-schema consisting only of the vocabulary's keywords.
-
-Meta-schema authoring is an advanced usage of JSON Schema, so the design of
-meta-schema features emphasizes flexibility over simplicity.
 
 ## Environment
 
@@ -1302,351 +795,6 @@ schemas is a concern.
 Implementations MUST NOT take any other action based on the presence, absence,
 or contents of "$comment" properties.  In particular, the value of "$comment"
 MUST NOT be collected as an annotation result.
-
-# Loading and Processing Schemas
-
-## Loading a Schema
-
-### Initial Base URI {#initial-base}
-
-{{!RFC3986, Section 5.1}} defines how to determine the
-default base URI of a document.
-
-Informatively, the initial base URI of a schema is the URI at which it was
-found, whether that was a network location, a local filesystem, or any other
-situation identifiable by a URI of any known scheme.
-
-If a schema document defines no explicit base URI with "$id"
-(embedded in content), the base URI is that determined per
-{{!RFC3986, Section 5}}.
-
-If no source is known, or no URI scheme is known for the source, a suitable
-implementation-specific default URI MAY be used as described in
-{{!RFC3986, Section 5.1.4}}.  It is RECOMMENDED
-that implementations document any default base URI that they assume.
-
-If a schema object is embedded in a document of another media type, then
-the initial base URI is determined according to the rules of that
-media type.
-
-Unless the "$id" keyword described in an earlier section is present in the
-root schema, this base URI SHOULD be considered the canonical URI of the
-schema document's root schema resource.
-
-### Loading a referenced schema
-
-The use of URIs to identify remote schemas does not necessarily mean anything is downloaded,
-but instead JSON Schema implementations SHOULD understand ahead of time which schemas they will be using,
-and the URIs that identify them.
-
-When schemas are downloaded,
-for example by a generic user-agent that does not know until runtime which schemas to download,
-see [Usage for Hypermedia](#hypermedia).
-
-Implementations SHOULD be able to associate arbitrary URIs with an arbitrary
-schema and/or automatically associate a schema's "$id"-given URI, depending
-on the trust that the validator has in the schema.  Such URIs and schemas
-can be supplied to an implementation prior to processing instances, or may
-be noted within a schema document as it is processed, producing associations
-as shown in {{id-examples}}.
-
-A schema MAY (and likely will) have multiple URIs, but there is no way for a
-URI to identify more than one schema. When multiple schemas try to identify
-as the same URI, validators SHOULD raise an error condition.
-
-### Detecting a Meta-Schema
-
-Implementations MUST recognize a schema as a meta-schema if it
-is being examined because it was identified as such by another
-schema's "$schema" keyword.  This means that a single schema
-document might sometimes be considered a regular schema, and
-other times be considered a meta-schema.
-
-In the case of examining a schema which is its own meta-schema,
-when an implementation begins processing it as a regular schema,
-it is processed under those rules.  However, when loaded a second
-time as a result of checking its own "$schema" value, it is treated
-as a meta-schema.  So the same document is processed both ways in
-the course of one session.
-
-Implementations MAY allow a schema to be explicitly passed as a meta-schema,
-for implementation-specific purposes, such as pre-loading a commonly
-used meta-schema and checking its vocabulary support requirements
-up front.  Meta-schema authors MUST NOT expect such features to be
-interoperable across implementations.
-
-## Dereferencing
-
-Schemas can be identified by any URI that has been given to them, including
-a JSON Pointer or their URI given directly by "$id".  In all cases,
-dereferencing a "$ref" reference involves first resolving its value as a
-URI reference against the current base URI per
-{{!RFC3986}}.
-
-If the resulting URI identifies a schema within the current document, or
-within another schema document that has been made available to the implementation,
-then that schema SHOULD be used automatically.
-
-For example, consider this schema:
-
-~~~ json
-{
-    "$id": "https://example.net/root.json",
-    "items": {
-        "type": "array",
-        "items": { "$ref": "#item" }
-    },
-    "$defs": {
-        "single": {
-            "$anchor": "item",
-            "type": "object",
-            "additionalProperties": { "$ref": "other.json" }
-        }
-    }
-}
-~~~
-
-When an implementation encounters the &lt;#/$defs/single&gt; schema,
-it resolves the "$anchor" value as a fragment name against the current
-base URI to form &lt;https://example.net/root.json#item&gt;.
-
-When an implementation then looks inside the &lt;#/items&gt; schema, it
-encounters the &lt;#item&gt; reference, and resolves this to
-&lt;https://example.net/root.json#item&gt;, which it has seen defined in
-this same document and can therefore use automatically.
-
-When an implementation encounters the reference to "other.json", it resolves
-this to &lt;https://example.net/other.json&gt;, which is not defined in this
-document.  If a schema with that identifier has otherwise been supplied to
-the implementation, it can also be used automatically.[^8]
-
-### JSON Pointer fragments and embedded schema resources {#embedded}
-
-Since JSON Pointer URI fragments are constructed based on the structure
-of the schema document, an embedded schema resource and its subschemas
-can be identified by JSON Pointer fragments relative to either its own
-canonical URI, or relative to any containing resource's URI.
-
-Conceptually, a set of linked schema resources should behave
-identically whether each resource is a separate document connected with
-[schema references](#refs), or is structured as
-a single document with one or more schema resources embedded as
-subschemas.
-
-Since URIs involving JSON Pointer fragments relative to the parent
-schema resource's URI cease to be valid when the embedded schema
-is moved to a separate document and referenced, applications and schemas
-SHOULD NOT use such URIs to identify embedded schema resources or
-locations within them.
-
-Consider the following schema document that contains another
-schema resource embedded within it:
-
-~~~ json
-{
-  "$id": "https://example.com/foo",
-  "items": {
-    "$id": "https://example.com/bar",
-    "additionalProperties": { }
-  }
-}
-~~~
-
-The URI "https://example.com/foo#/items" points to the "items" schema,
-which is an embedded resource.  The canonical URI of that schema
-resource, however, is "https://example.com/bar".
-
-For the "additionalProperties" schema within that embedded resource,
-the URI "https://example.com/foo#/items/additionalProperties" points
-to the correct object, but that object's URI relative to its resource's
-canonical URI is "https://example.com/bar#/additionalProperties".
-
-Now consider the following two schema resources linked by reference
-using a URI value for "$ref":
-
-~~~ json
-{
-  "$id": "https://example.com/foo",
-  "items": {
-    "$ref": "bar"
-  }
-}
-~~~
-
-~~~ json
-{
-  "$id": "https://example.com/bar",
-  "additionalProperties": { }
-}
-~~~
-
-Here we see that "https://example.com/bar#/additionalProperties",
-using a JSON Pointer fragment appended to the canonical URI of
-the "bar" schema resource, is still valid, while
-"https://example.com/foo#/items/additionalProperties", which relied
-on a JSON Pointer fragment appended to the canonical URI of the
-"foo" schema resource, no longer resolves to anything.
-
-Note also that "https://example.com/foo#/items" is valid in both
-arrangements, but resolves to a different value.  This URI ends up
-functioning similarly to a retrieval URI for a resource.  While this URI
-is valid, it is more robust to use the "$id" of the embedded or referenced
-resource unless it is specifically desired to identify the object containing
-the "$ref" in the second (non-embedded) arrangement.
-
-An implementation MAY choose not to support addressing schema resource
-contents by URIs using a base other than the resource's canonical URI,
-plus a JSON Pointer fragment relative to that base.  Therefore, schema
-authors SHOULD NOT rely on such URIs, as using them may reduce interoperability.[^9]
-
-Further examples of such non-canonical URI construction, as well as
-the appropriate canonical URI-based fragments to use instead,
-are provided in {{id-examples}}.
-
-## Compound Documents
-
-A Compound Schema Document is defined as a JSON document (sometimes called a "bundled" schema)
-which has multiple embedded JSON Schema Resources bundled into the same document to
-ease transportation.
-
-Each embedded Schema Resource MUST be treated as an individual Schema Resource, following standard
-schema loading and processing requirements, including determining vocabulary support.
-
-### Bundling
-
-The bundling process for creating a Compound Schema Document is defined as taking
-references (such as "$ref") to an external Schema Resource and embedding the referenced
-Schema Resources within the referring document. Bundling SHOULD be done in such a way that
-all URIs (used for referencing) in the base document and any referenced/embedded
-documents do not require altering.
-
-Each embedded JSON Schema Resource MUST identify itself with a URI using the "$id" keyword,
-and SHOULD make use of the "$schema" keyword to identify the dialect it is using, in the root of the
-schema resource. It is RECOMMENDED that the URI identifier value of "$id" be an Absolute URI.
-
-When the Schema Resource referenced by a by-reference applicator is bundled, it is RECOMMENDED that
-the Schema Resource be located as a value of a "$defs" object at the containing schema's root.
-The key of the "$defs" for the now embedded Schema Resource MAY be the "$id" of the bundled schema
-or some other form of application defined unique identifer (such as a UUID). This key is not
-intended to be referenced in JSON Schema, but may be used by an application to aid the
-bundling process.
-
-A Schema Resource MAY be embedded in a location other than "$defs" where the location is defined
-as a schema value.
-
-A Bundled Schema Resource MUST NOT be bundled by replacing the schema object from which it was
-referenced, or by wrapping the Schema Resource in other applicator keywords.
-
-In order to produce identical output, references in the containing schema document to the
-previously external Schema Resources MUST NOT be changed, and now resolve to a schema using the
-"$id" of an embedded Schema Resource. Such identical output includes validation evaluation and URIs
-or paths used in resulting annotations or errors.
-
-While the bundling process will often be the main method for creating a Compound Schema Document,
-it is also possible and expected that some will be created by hand, potentially without individual
-Schema Resources existing on their own previously.
-
-### Differing and Default Dialects
-
-When multiple schema resources are present in a single document,
-schema resources which do not define with which dialect they should be processed
-MUST be processed with the same dialect as the enclosing resource.
-
-Since any schema that can be referenced can also be embedded, embedded schema resources MAY
-specify different processing dialects using the "$schema" values from their enclosing resource.
-
-### Validating
-
-Given that a Compound Schema Document may have embedded resources which identify as using different
-dialects, these documents SHOULD NOT be validated by applying a meta-schema
-to the Compound Schema Document as an instance. It is RECOMMENDED that an alternate
-validation process be provided in order to validate Schema Documents. Each Schema Resource
-SHOULD be separately validated against its associated meta-schema.[^10]
-
-A Compound Schema Document in which all embedded resources identify as using the same
-dialect, or in which "$schema" is omitted and therefore defaults to that of the enclosing resource,
-MAY be validated by applying the appropriate meta-schema.
-
-## Caveats
-
-### Guarding Against Infinite Recursion
-
-A schema MUST NOT be run into an infinite loop against an instance. For
-example, if two schemas "#alice" and "#bob" both have an "allOf" property
-that refers to the other, a naive validator might get stuck in an infinite
-recursive loop trying to validate the instance.  Schemas SHOULD NOT make
-use of infinite recursive nesting like this; the behavior is undefined.
-
-### References to Possible Non-Schemas" {#non-schemas}
-
-Subschema objects (or booleans) are recognized by their use with known
-applicator keywords or with location-reserving keywords such as
-["$defs"](#defs) that take one or more subschemas
-as a value.  These keywords may be "$defs" and the standard applicators
-from this document, or extension keywords from a known vocabulary, or
-implementation-specific custom keywords.
-
-Multi-level structures of unknown keywords are capable of introducing
-nested subschemas, which would be subject to the processing rules for
-"$id".  Therefore, having a reference target in such an unrecognized
-structure cannot be reliably implemented, and the resulting behavior
-is undefined.  Similarly, a reference target under a known keyword,
-for which the value is known not to be a schema, results in undefined
-behavior in order to avoid burdening implementations with the need
-to detect such targets.[^11]
-
-Note that single-level custom keywords with identical syntax and
-semantics to "$defs" do not allow for any intervening "$id" keywords,
-and therefore will behave correctly under implementations that attempt
-to use any reference target as a schema.  However, this behavior is
-
-## Associating Instances and Schemas
-
-### Usage for Hypermedia {#hypermedia}
-
-JSON has been adopted widely by HTTP servers for automated APIs and robots. This
-section describes how to enhance processing of JSON documents in a more RESTful
-manner when used with protocols that support media types and
-Web linking ({{?RFC8288}}).
-
-#### Linking to a Schema
-
-It is RECOMMENDED that instances described by a schema provide a link to
-a downloadable JSON Schema using the link relation "describedby", as defined by
-Linked Data Protocol 1.0, ({{LDP}} Section 8.1.
-
-In HTTP, such links can be attached to any response using the
-Link header ({{!RFC8288}}). An example of such a header would be:
-
-~~~
-        Link: <https://example.com/my-hyper-schema>; rel="describedby"
-~~~
-
-#### Usage Over HTTP
-
-When used for hypermedia systems over a network,
-HTTP ({{?RFC9110}}) is frequently the protocol of choice for
-distributing schemas. Misbehaving clients can pose problems for server
-maintainers if they pull a schema over the network more frequently than
-necessary, when it's instead possible to cache a schema for a long period of
-time.
-
-HTTP servers SHOULD set long-lived caching headers on JSON Schemas.
-HTTP clients SHOULD observe caching headers and not re-request documents within
-their freshness period.
-Distributed systems SHOULD make use of a shared cache and/or caching proxy.
-
-Clients SHOULD set or prepend a User-Agent header specific to the JSON Schema
-implementation or software product. Since symbols are listed in decreasing order
-of significance, the JSON Schema library name/version should precede the more
-generic HTTP library name (if any). For example:
-
-~~~
-        User-Agent: product-name/5.4.1 so-cool-json-schema/1.0.2 curl/7.43.0
-~~~
-
-Clients SHOULD be able to make requests with a "From" header so that server
-operators can contact the owner of a potentially misbehaving script.
 
 # Subschema keywords
 
@@ -2343,8 +1491,7 @@ format attribute can generally only validate a given set of instance types. If
 the type of the instance to validate is not in this set, validation for this
 format attribute and instance SHOULD succeed.  All format attributes defined
 in this section apply to strings, but a format attribute can be specified
-to apply to any instance types defined in the data model defined in the
-[instance data model](#data-model).[^14]
+to apply to any instance type in [instance data model](#instance).[^14]
 
 The current URI for this vocabulary, known as the Format-Annotation vocabulary, is:
 
@@ -2425,7 +1572,7 @@ It is RECOMMENDED that implementations use a common parsing library for each for
 or a well-known regular expression.  Implementations SHOULD clearly document
 how and to what degree each format attribute is validated.
 
-The [standard core and validation meta-schema](#meta-schema)
+The standard core and validation meta-schema
 includes this vocabulary in its "$vocabulary" keyword with a value of false,
 since by default implementations are not required to support this keyword
 as an assertion.  Supporting the format vocabulary with a value of true is
@@ -2909,6 +2056,779 @@ Implementations MAY use the value(s) of "default", if present, as
 an additional example.  If "examples" is absent, "default"
 MAY still be used in this manner.
 
+
+# Loading and Processing Schemas
+
+## Loading a Schema
+
+### Initial Base URI {#initial-base}
+
+{{!RFC3986, Section 5.1}} defines how to determine the
+default base URI of a document.
+
+Informatively, the initial base URI of a schema is the URI at which it was
+found, whether that was a network location, a local filesystem, or any other
+situation identifiable by a URI of any known scheme.
+
+If a schema document defines no explicit base URI with "$id"
+(embedded in content), the base URI is that determined per
+{{!RFC3986, Section 5}}.
+
+If no source is known, or no URI scheme is known for the source, a suitable
+implementation-specific default URI MAY be used as described in
+{{!RFC3986, Section 5.1.4}}.  It is RECOMMENDED
+that implementations document any default base URI that they assume.
+
+If a schema object is embedded in a document of another media type, then
+the initial base URI is determined according to the rules of that
+media type.
+
+Unless the "$id" keyword described in an earlier section is present in the
+root schema, this base URI SHOULD be considered the canonical URI of the
+schema document's root schema resource.
+
+### Loading a referenced schema
+
+The use of URIs to identify remote schemas does not necessarily mean anything is downloaded,
+but instead JSON Schema implementations SHOULD understand ahead of time which schemas they will be using,
+and the URIs that identify them.
+
+When schemas are downloaded,
+for example by a generic user-agent that does not know until runtime which schemas to download,
+see [Usage for Hypermedia](#hypermedia).
+
+Implementations SHOULD be able to associate arbitrary URIs with an arbitrary
+schema and/or automatically associate a schema's "$id"-given URI, depending
+on the trust that the validator has in the schema.  Such URIs and schemas
+can be supplied to an implementation prior to processing instances, or may
+be noted within a schema document as it is processed, producing associations
+as shown in {{id-examples}}.
+
+A schema MAY (and likely will) have multiple URIs, but there is no way for a
+URI to identify more than one schema. When multiple schemas try to identify
+as the same URI, validators SHOULD raise an error condition.
+
+### Detecting a Meta-Schema
+
+Implementations MUST recognize a schema as a meta-schema if it
+is being examined because it was identified as such by another
+schema's "$schema" keyword.  This means that a single schema
+document might sometimes be considered a regular schema, and
+other times be considered a meta-schema.
+
+In the case of examining a schema which is its own meta-schema,
+when an implementation begins processing it as a regular schema,
+it is processed under those rules.  However, when loaded a second
+time as a result of checking its own "$schema" value, it is treated
+as a meta-schema.  So the same document is processed both ways in
+the course of one session.
+
+Implementations MAY allow a schema to be explicitly passed as a meta-schema,
+for implementation-specific purposes, such as pre-loading a commonly
+used meta-schema and checking its vocabulary support requirements
+up front.  Meta-schema authors MUST NOT expect such features to be
+interoperable across implementations.
+
+## Dereferencing
+
+Schemas can be identified by any URI that has been given to them, including
+a JSON Pointer or their URI given directly by "$id".  In all cases,
+dereferencing a "$ref" reference involves first resolving its value as a
+URI reference against the current base URI per
+{{!RFC3986}}.
+
+If the resulting URI identifies a schema within the current document, or
+within another schema document that has been made available to the implementation,
+then that schema SHOULD be used automatically.
+
+For example, consider this schema:
+
+~~~ json
+{
+    "$id": "https://example.net/root.json",
+    "items": {
+        "type": "array",
+        "items": { "$ref": "#item" }
+    },
+    "$defs": {
+        "single": {
+            "$anchor": "item",
+            "type": "object",
+            "additionalProperties": { "$ref": "other.json" }
+        }
+    }
+}
+~~~
+
+When an implementation encounters the &lt;#/$defs/single&gt; schema,
+it resolves the "$anchor" value as a fragment name against the current
+base URI to form &lt;https://example.net/root.json#item&gt;.
+
+When an implementation then looks inside the &lt;#/items&gt; schema, it
+encounters the &lt;#item&gt; reference, and resolves this to
+&lt;https://example.net/root.json#item&gt;, which it has seen defined in
+this same document and can therefore use automatically.
+
+When an implementation encounters the reference to "other.json", it resolves
+this to &lt;https://example.net/other.json&gt;, which is not defined in this
+document.  If a schema with that identifier has otherwise been supplied to
+the implementation, it can also be used automatically.[^8]
+
+### JSON Pointer fragments and embedded schema resources {#embedded}
+
+Since JSON Pointer URI fragments are constructed based on the structure
+of the schema document, an embedded schema resource and its subschemas
+can be identified by JSON Pointer fragments relative to either its own
+canonical URI, or relative to any containing resource's URI.
+
+Conceptually, a set of linked schema resources should behave
+identically whether each resource is a separate document connected with
+[schema references](#refs), or is structured as
+a single document with one or more schema resources embedded as
+subschemas.
+
+Since URIs involving JSON Pointer fragments relative to the parent
+schema resource's URI cease to be valid when the embedded schema
+is moved to a separate document and referenced, applications and schemas
+SHOULD NOT use such URIs to identify embedded schema resources or
+locations within them.
+
+Consider the following schema document that contains another
+schema resource embedded within it:
+
+~~~ json
+{
+  "$id": "https://example.com/foo",
+  "items": {
+    "$id": "https://example.com/bar",
+    "additionalProperties": { }
+  }
+}
+~~~
+
+The URI "https://example.com/foo#/items" points to the "items" schema,
+which is an embedded resource.  The canonical URI of that schema
+resource, however, is "https://example.com/bar".
+
+For the "additionalProperties" schema within that embedded resource,
+the URI "https://example.com/foo#/items/additionalProperties" points
+to the correct object, but that object's URI relative to its resource's
+canonical URI is "https://example.com/bar#/additionalProperties".
+
+Now consider the following two schema resources linked by reference
+using a URI value for "$ref":
+
+~~~ json
+{
+  "$id": "https://example.com/foo",
+  "items": {
+    "$ref": "bar"
+  }
+}
+~~~
+
+~~~ json
+{
+  "$id": "https://example.com/bar",
+  "additionalProperties": { }
+}
+~~~
+
+Here we see that "https://example.com/bar#/additionalProperties",
+using a JSON Pointer fragment appended to the canonical URI of
+the "bar" schema resource, is still valid, while
+"https://example.com/foo#/items/additionalProperties", which relied
+on a JSON Pointer fragment appended to the canonical URI of the
+"foo" schema resource, no longer resolves to anything.
+
+Note also that "https://example.com/foo#/items" is valid in both
+arrangements, but resolves to a different value.  This URI ends up
+functioning similarly to a retrieval URI for a resource.  While this URI
+is valid, it is more robust to use the "$id" of the embedded or referenced
+resource unless it is specifically desired to identify the object containing
+the "$ref" in the second (non-embedded) arrangement.
+
+An implementation MAY choose not to support addressing schema resource
+contents by URIs using a base other than the resource's canonical URI,
+plus a JSON Pointer fragment relative to that base.  Therefore, schema
+authors SHOULD NOT rely on such URIs, as using them may reduce interoperability.[^9]
+
+Further examples of such non-canonical URI construction, as well as
+the appropriate canonical URI-based fragments to use instead,
+are provided in {{id-examples}}.
+
+## Compound Documents
+
+A Compound Schema Document is defined as a JSON document (sometimes called a "bundled" schema)
+which has multiple embedded JSON Schema Resources bundled into the same document to
+ease transportation.
+
+Each embedded Schema Resource MUST be treated as an individual Schema Resource, following standard
+schema loading and processing requirements, including determining vocabulary support.
+
+### Bundling
+
+The bundling process for creating a Compound Schema Document is defined as taking
+references (such as "$ref") to an external Schema Resource and embedding the referenced
+Schema Resources within the referring document. Bundling SHOULD be done in such a way that
+all URIs (used for referencing) in the base document and any referenced/embedded
+documents do not require altering.
+
+Each embedded JSON Schema Resource MUST identify itself with a URI using the "$id" keyword,
+and SHOULD make use of the "$schema" keyword to identify the dialect it is using, in the root of the
+schema resource. It is RECOMMENDED that the URI identifier value of "$id" be an Absolute URI.
+
+When the Schema Resource referenced by a by-reference applicator is bundled, it is RECOMMENDED that
+the Schema Resource be located as a value of a "$defs" object at the containing schema's root.
+The key of the "$defs" for the now embedded Schema Resource MAY be the "$id" of the bundled schema
+or some other form of application defined unique identifer (such as a UUID). This key is not
+intended to be referenced in JSON Schema, but may be used by an application to aid the
+bundling process.
+
+A Schema Resource MAY be embedded in a location other than "$defs" where the location is defined
+as a schema value.
+
+A Bundled Schema Resource MUST NOT be bundled by replacing the schema object from which it was
+referenced, or by wrapping the Schema Resource in other applicator keywords.
+
+In order to produce identical output, references in the containing schema document to the
+previously external Schema Resources MUST NOT be changed, and now resolve to a schema using the
+"$id" of an embedded Schema Resource. Such identical output includes validation evaluation and URIs
+or paths used in resulting annotations or errors.
+
+While the bundling process will often be the main method for creating a Compound Schema Document,
+it is also possible and expected that some will be created by hand, potentially without individual
+Schema Resources existing on their own previously.
+
+### Differing and Default Dialects
+
+When multiple schema resources are present in a single document,
+schema resources which do not define with which dialect they should be processed
+MUST be processed with the same dialect as the enclosing resource.
+
+Since any schema that can be referenced can also be embedded, embedded schema resources MAY
+specify different processing dialects using the "$schema" values from their enclosing resource.
+
+### Validating
+
+Given that a Compound Schema Document may have embedded resources which identify as using different
+dialects, these documents SHOULD NOT be validated by applying a meta-schema
+to the Compound Schema Document as an instance. It is RECOMMENDED that an alternate
+validation process be provided in order to validate Schema Documents. Each Schema Resource
+SHOULD be separately validated against its associated meta-schema.[^10]
+
+A Compound Schema Document in which all embedded resources identify as using the same
+dialect, or in which "$schema" is omitted and therefore defaults to that of the enclosing resource,
+MAY be validated by applying the appropriate meta-schema.
+
+## Caveats
+
+### Guarding Against Infinite Recursion
+
+A schema MUST NOT be run into an infinite loop against an instance. For
+example, if two schemas "#alice" and "#bob" both have an "allOf" property
+that refers to the other, a naive validator might get stuck in an infinite
+recursive loop trying to validate the instance.  Schemas SHOULD NOT make
+use of infinite recursive nesting like this; the behavior is undefined.
+
+### References to Possible Non-Schemas" {#non-schemas}
+
+Subschema objects (or booleans) are recognized by their use with known
+applicator keywords or with location-reserving keywords such as
+["$defs"](#defs) that take one or more subschemas
+as a value.  These keywords may be "$defs" and the standard applicators
+from this document, or extension keywords from a known vocabulary, or
+implementation-specific custom keywords.
+
+Multi-level structures of unknown keywords are capable of introducing
+nested subschemas, which would be subject to the processing rules for
+"$id".  Therefore, having a reference target in such an unrecognized
+structure cannot be reliably implemented, and the resulting behavior
+is undefined.  Similarly, a reference target under a known keyword,
+for which the value is known not to be a schema, results in undefined
+behavior in order to avoid burdening implementations with the need
+to detect such targets.[^11]
+
+Note that single-level custom keywords with identical syntax and
+semantics to "$defs" do not allow for any intervening "$id" keywords,
+and therefore will behave correctly under implementations that attempt
+to use any reference target as a schema.  However, this behavior is
+
+## Associating Instances and Schemas
+
+### Usage for Hypermedia {#hypermedia}
+
+JSON has been adopted widely by HTTP servers for automated APIs and robots. This
+section describes how to enhance processing of JSON documents in a more RESTful
+manner when used with protocols that support media types and
+Web linking ({{?RFC8288}}).
+
+#### Linking to a Schema
+
+It is RECOMMENDED that instances described by a schema provide a link to
+a downloadable JSON Schema using the link relation "describedby", as defined by
+Linked Data Protocol 1.0, ({{LDP}} Section 8.1.
+
+In HTTP, such links can be attached to any response using the
+Link header ({{!RFC8288}}). An example of such a header would be:
+
+~~~
+        Link: <https://example.com/my-hyper-schema>; rel="describedby"
+~~~
+
+#### Usage Over HTTP
+
+When used for hypermedia systems over a network,
+HTTP ({{?RFC9110}}) is frequently the protocol of choice for
+distributing schemas. Misbehaving clients can pose problems for server
+maintainers if they pull a schema over the network more frequently than
+necessary, when it's instead possible to cache a schema for a long period of
+time.
+
+HTTP servers SHOULD set long-lived caching headers on JSON Schemas.
+HTTP clients SHOULD observe caching headers and not re-request documents within
+their freshness period.
+Distributed systems SHOULD make use of a shared cache and/or caching proxy.
+
+Clients SHOULD set or prepend a User-Agent header specific to the JSON Schema
+implementation or software product. Since symbols are listed in decreasing order
+of significance, the JSON Schema library name/version should precede the more
+generic HTTP library name (if any). For example:
+
+~~~
+        User-Agent: product-name/5.4.1 so-cool-json-schema/1.0.2 curl/7.43.0
+~~~
+
+Clients SHOULD be able to make requests with a "From" header so that server
+operators can contact the owner of a potentially misbehaving script.
+
+
+
+# Keyword Behaviors {#keyword-behaviors}
+
+JSON Schema keywords fall into several general behavior categories.
+Assertions validate that an instance satisfies constraints, producing
+a boolean result.  Annotations attach information that applications
+may use in any way they see fit.
+Applicators apply subschemas to parts of the instance and combine
+their results.
+
+Extension keywords SHOULD stay within these categories, keeping in mind
+that annotations in particular are extremely flexible.  Complex behavior
+is usually better delegated to applications on the basis of annotation
+data than implemented directly as schema keywords.  However, extension
+keywords MAY define other behaviors for specialized purposes.
+
+Evaluating an instance against a schema involves processing all of the
+keywords in the schema against the appropriate locations within the instance.
+Typically, applicator keywords are processed until a schema object with no
+applicators (and therefore no subschemas) is reached.  The appropriate
+location in the instance is evaluated against the assertion and
+annotation keywords in the schema object.
+The interactions of those keyword results to produce the schema object
+results are governed by {{annot-assert}}, while the
+relationship of subschema results to the results of the applicator
+keyword that applied them is described by {{applicators}}.
+
+Evaluation of a parent schema object can complete once all of its
+subschemas have been evaluated, although in some circumstances evaluation
+may be short-circuited due to assertion results.  When annotations are
+being collected, some assertion result short-circuiting is not possible
+due to the need to examine all subschemas for annotation collection, including
+those that cannot further change the assertion result.
+
+
+## Lexical Scope and Dynamic Scope {#scopes}
+
+While most JSON Schema keywords can be evaluated on their own,
+or at most need to take into account the values or results of
+adjacent keywords in the same schema object, a few have more
+complex behavior.
+
+The lexical scope of a keyword is determined by the nested JSON
+data structure of objects and arrays.  The largest such scope
+is an entire schema document.  The smallest scope is a single
+schema object with no subschemas.
+
+Keywords MAY be defined with a partial value, such as a URI-reference,
+which must be resolved against another value, such as another
+URI-reference or a full URI, which is found through the lexical
+structure of the JSON document.  The "$id", "$ref", and
+"$dynamicRef" core keywords, and the "base" JSON Hyper-Schema
+keyword, are examples of this sort of behavior.
+
+Note that some keywords, such as "$schema", apply to the lexical
+scope of the entire schema resource, and therefore MUST only
+appear in a schema resource's root schema.
+
+Other keywords may take into account the dynamic scope that
+exists during the evaluation of a schema, typically together
+with an instance document.
+The outermost dynamic scope is the schema object at
+which processing begins, even if it is not a schema resource root.
+The path from this root schema to any particular keyword (that
+includes any "$ref" and "$dynamicRef" keywords that may have
+been resolved) is considered the keyword's "validation path."
+
+Lexical and dynamic scopes align until a reference keyword
+is encountered.  While following the reference keyword moves processing
+from one lexical scope into a different one, from the perspective
+of dynamic scope, following a reference is no different from descending
+into a subschema present as a value.  A keyword on the far side of
+that reference that resolves information through the dynamic scope
+will consider the originating side of the reference to be their
+dynamic parent, rather than examining the local lexically enclosing parent.
+
+The concept of dynamic scope is primarily used with "$dynamicRef" and
+"$dynamicAnchor", and should be considered an advanced feature
+and used with caution when defining additional keywords.  It also appears
+when reporting errors and collected annotations, as it may be possible
+to revisit the same lexical scope repeatedly with different dynamic
+scopes.  In such cases, it is important to inform the user of the
+dynamic path that produced the error or annotation.
+
+## Keyword Interactions
+
+Keyword behavior MAY be defined in terms of the annotation results
+of [subschemas](#root) and/or adjacent keywords
+(keywords within the same schema object) and their subschemas.
+Such keywords MUST NOT result in a circular dependency.
+Keywords MAY modify their behavior based on the presence or absence
+of another keyword in the same
+[schema object](#schema-document).
+
+## Default Behaviors
+
+A missing keyword MUST NOT produce a false assertion result, MUST
+NOT produce annotation results, and MUST NOT cause any other schema
+to be evaluated as part of its own behavioral definition.
+However, given that missing keywords do not contribute annotations,
+the lack of annotation results may indirectly change the behavior
+of other keywords.
+
+In some cases, the missing keyword assertion behavior of a keyword is
+identical to that produced by a certain value, and keyword definitions
+SHOULD note such values where known.  However, even if the value which
+produces the default behavior would produce annotation results if
+present, the default behavior still MUST NOT result in annotations.
+
+Because annotation collection can add significant cost in terms of both
+computation and memory, implementations MAY opt out of this feature.
+Keywords that are specified in terms of collected annotations SHOULD
+describe reasonable alternate approaches when appropriate.
+This approach is demonstrated by the
+{{<<items}} and
+{{<<additionalProperties}} keywords in this
+document.
+
+Note that when no such alternate approach is possible for a keyword,
+implementations that do not support annotation collections will not
+be able to support those keywords or vocabularies that contain them.
+
+## Handling unrecognized or unsupported keywords {#unrecognized}
+
+Implementations SHOULD treat keywords they do not recognize, or that
+they recognize but do not support, as annotations, where the value of
+the keyword is the value of the annotation.  Whether an implementation
+collects these annotations or not, they MUST otherwise ignore the keywords.
+
+## Identifiers
+
+Identifiers define URIs for a schema, or affect how such URIs are
+resolved in [schema references](#refs), or both.
+The Core vocabulary defined in this document defines several
+identifying keywords, most notably "$id".
+
+Canonical schema URIs MUST NOT change while processing an instance, but
+keywords that affect URI-reference resolution MAY have behavior that
+is only fully determined at runtime.
+
+While custom identifier keywords are possible, vocabulary designers should
+take care not to disrupt the functioning of core keywords. For example,
+the "$dynamicAnchor" keyword in this specification limits its URI resolution
+effects to the matching "$dynamicRef" keyword, leaving the behavior
+of "$ref" undisturbed.
+
+## Applicators
+
+Applicators allow for building more complex schemas than can be accomplished
+with a single schema object.  Evaluation of an instance against a
+[schema document](#schema-document) begins by applying
+the [root schema](#root) to the complete instance
+document.  From there, keywords known as applicators are used to determine
+which additional schemas are applied.  Such schemas may be applied in-place
+to the current location, or to a child location.
+
+The schemas to be applied may be present as subschemas comprising all or
+part of the keyword's value.  Alternatively, an applicator may refer to
+a schema elsewhere in the same schema document, or in a different one.
+The mechanism for identifying such referenced schemas is defined by the
+keyword.
+
+Applicator keywords also define how subschema or referenced schema
+boolean [assertion](#assertions)
+results are modified and/or combined to produce the boolean result
+of the applicator.  Applicators may apply any boolean logic operation
+to the assertion results of subschemas, but MUST NOT introduce new
+assertion conditions of their own.
+
+[Annotation](#annotations) results from subschemas
+are preserved in accordance with {{collect}}
+so that applications can decide how to interpret multiple values.
+Applicator keywords do not play a direct role in this preservation.
+
+preserved along with the instance location and the location of
+the schema keyword, so that applications can decide how to
+interpret multiple values.
+
+### Referenced and Referencing Schemas
+
+As noted in {{applicators}}, an applicator keyword may
+refer to a schema to be applied, rather than including it as a
+subschema in the applicator's value.  In such situations, the
+schema being applied is known as the referenced schema, while
+the schema containing the applicator keyword is the referencing schema.
+
+While root schemas and subschemas are static concepts based on a
+schema's position within a schema document, referenced and referencing
+schemas are dynamic.  Different pairs of schemas may find themselves
+in various referenced and referencing arrangements during the evaluation
+of an instance against a schema.
+
+For some by-reference applicators, such as
+["$ref"](#refs), the referenced schema can be determined
+by static analysis of the schema document's lexical scope.  Others,
+such as "$dynamicRef" (with "$dynamicAnchor"), may make use of dynamic
+scoping, and therefore only be resolvable in the process of evaluating
+the schema with an instance.
+
+## Assertions
+
+JSON Schema can be used to assert constraints on a JSON document, which
+either passes or fails the assertions.  This approach can be used to validate
+conformance with the constraints, or document what is needed to satisfy them.
+
+JSON Schema implementations produce a single boolean result when evaluating
+an instance against schema assertions.
+
+An instance can only fail an assertion that is present in the schema.
+
+### Assertions and Instance Primitive Types
+
+Most assertions only constrain values within a certain
+primitive type.  When the type of the instance is not of the type
+targeted by the keyword, the instance is considered to conform
+to the assertion.
+
+For example, the "maxLength" keyword from the companion
+validation vocabulary ({{?I-D.bhutton-json-schema-validation}}):
+will only restrict certain strings
+(that are too long) from being valid.  If the instance is a number,
+boolean, null, array, or object, then it is valid against this assertion.
+
+This behavior allows keywords to be used more easily with instances
+that can be of multiple primitive types.  The companion validation
+vocabulary also includes a "type" keyword which can independently
+restrict the instance to one or more primitive types.  This allows
+for a concise expression of use cases such as a function that might
+return either a string of a certain length or a null value:
+
+~~~ json
+{
+    "type": ["string", "null"],
+    "maxLength": 255
+}
+~~~
+
+If "maxLength" also restricted the instance type to be a string,
+then this would be substantially more cumbersome to express because
+the example as written would not actually allow null values.
+Each keyword is evaluated separately unless explicitly specified
+otherwise, so if "maxLength" restricted the instance to strings,
+then including "null" in "type" would not have any useful effect.
+
+## Annotations
+
+JSON Schema can annotate an instance with information, whenever the instance
+validates against the schema object containing the annotation, and all of its
+parent schema objects.  The information can be a simple value, or can be
+calculated based on the instance contents.
+
+Annotations are attached to specific locations in an instance.
+Since many subschemas can be applied to any single
+location, applications may need to decide how to handle differing
+annotation values being attached to the same instance location by
+the same schema keyword in different schema objects.
+
+Unlike assertion results, annotation data can take a wide variety of forms,
+which are provided to applications to use as they see fit.  JSON Schema
+implementations are not expected to make use of the collected information
+on behalf of applications.
+
+Unless otherwise specified, the value of an annotation keyword
+is the keyword's value.  However, other behaviors are possible.
+For example, JSON Hyper-Schema's ({{?I-D.handrews-json-schema-hyperschema}})
+"links" keyword is a complex annotation that produces a value based
+in part on the instance data.
+
+While "short-circuit" evaluation is possible for assertions, collecting
+annotations requires examining all schemas that apply to an instance
+location, even if they cannot change the overall assertion result.
+The only exception is that subschemas of a schema object that has
+failed validation MAY be skipped, as annotations are not retained
+for failing schemas.
+
+### Collecting Annotations {#collect}
+
+Annotations are collected by keywords that explicitly define
+annotation-collecting behavior.  Note that boolean schemas cannot
+produce annotations as they do not make use of keywords.
+
+A collected annotation MUST include the following information:
+
+* The name of the keyword that produces the annotation
+* The instance location to which it is attached, as a JSON Pointer
+* The schema location path, indicating how reference keywords
+  such as "$ref" were followed to reach the absolute schema location.
+* The absolute schema location of the attaching keyword, as a URI.
+  This MAY be omitted if it is the same as the schema location path
+  from above.
+* The attached value(s)
+
+#### Distinguishing Among Multiple Values
+
+Applications MAY make decisions on which of multiple annotation values
+to use based on the schema location that contributed the value.
+This is intended to allow flexible usage.  Collecting the schema location
+facilitates such usage.
+
+For example, consider this schema, which uses annotations and assertions from
+the validation specification ({{?I-D.bhutton-json-schema-validation}}):
+
+Note that some lines are wrapped for clarity.
+
+~~~ json
+{
+  "title": "Feature list",
+  "type": "array",
+  "prefixItems": [
+    {
+      "title": "Feature A",
+      "properties": {
+        "enabled": {
+          "$ref": "#/$defs/enabledToggle",
+          "default": true
+        }
+      }
+    },
+    {
+      "title": "Feature B",
+      "properties": {
+        "enabled": {
+          "description": "If set to null, Feature B inherits the enabled value from Feature A",
+          "$ref": "#/$defs/enabledToggle"
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "enabledToggle": {
+      "title": "Enabled",
+      "description": "Whether the feature is enabled (true), disabled (false), or under automatic control (null)",
+      "type": ["boolean", "null"],
+      "default": null
+    }
+  }
+}
+~~~
+
+In this example, both Feature A and Feature B make use of the re-usable
+"enabledToggle" schema.  That schema uses the "title", "description",
+and "default" annotations.  Therefore the application has to decide how
+to handle the additional "default" value for Feature A, and the additional
+"description" value for Feature B.
+
+The application programmer and the schema author need to agree on the
+usage.  For this example, let's assume that they agree that the most
+specific "default" value will be used, and any additional, more generic
+"default" values will be silently ignored.  Let's also assume that they
+agree that all "description" text is to be used, starting with the most
+generic, and ending with the most specific.  This requires the schema
+author to write descriptions that work when combined in this way.
+
+The application can use the schema location path to determine which
+values are which.  The values in the feature's immediate "enabled"
+property schema are more specific, while the values under the re-usable
+schema that is referenced to with "$ref" are more generic.  The schema
+location path will show whether each value was found by crossing a
+"$ref" or not.
+
+Feature A will therefore use a default value of true, while Feature B
+will use the generic default value of null.  Feature A will only
+have the generic description from the "enabledToggle" schema, while
+Feature B will use that description, and also append its locally
+defined description that explains how to interpret a null value.
+
+Note that there are other reasonable approaches that a different application
+might take.  For example, an application may consider the presence of
+two different values for "default" to be an error, regardless of their
+schema locations.
+
+#### Annotations and Assertions {#annot-assert}
+
+Schema objects that produce a false assertion result MUST NOT
+produce any annotation results, whether from their own keywords
+or from keywords in subschemas.
+
+Note that the overall schema results may still include annotations
+collected from other schema locations.  Given this schema:
+
+~~~ json
+{
+    "oneOf": [
+        {
+            "title": "Integer Value",
+            "type": "integer"
+        },
+        {
+            "title": "String Value",
+            "type": "string"
+        }
+    ]
+}
+~~~
+
+Against the instance `"This is a string"`, the
+title annotation "Integer Value" is discarded because the type assertion
+in that schema object fails.  The title annotation "String Value"
+is kept, as the instance passes the string type assertions.
+
+## Reserved Locations
+
+A fourth category of keywords simply reserve a location to hold re-usable
+components or data of interest to schema authors that is not suitable
+for re-use.  These keywords do not affect validation or annotation results.
+Their purpose in the core vocabulary is to ensure that locations are
+available for certain purposes and will not be redefined by extension
+keywords.
+
+While these keywords do not directly affect results, as explained in
+{{non-schemas}} unrecognized
+extension keywords that reserve locations for re-usable schemas may have
+undesirable interactions with references in certain circumstances.
+
+## Loading Instance Data
+
+While none of the vocabularies defined as part of this or the associated documents
+define a keyword which may target and/or load instance data, it is possible that
+other vocabularies may wish to do so.
+
+Keywords MAY be defined to use JSON Pointers or Relative JSON Pointers to examine
+parts of an instance outside the current evaluation location.
+
+Keywords that allow adjusting the location using a Relative JSON Pointer SHOULD
+default to using the current location if a default is desireable.
+
 # Output Formatting
 
 JSON Schema is defined to be platform-independent.  As such, to increase compatibility
@@ -3277,6 +3197,145 @@ result:
 For convenience, JSON Schema has been provided to validate output generated
 by implementations.  Its URI is:
 [https://json-schema.org/draft/2020-12/output/schema](https://json-schema.org/draft/2020-12/output/schema).
+
+# Regular Expressions {#regex-interop}
+
+Keywords MAY use regular expressions to express constraints, or constrain
+the instance value to be a regular expression.
+These regular expressions SHOULD be valid according to the regular expression
+dialect described in {{ECMA262}}, Section 21.2.1.
+
+Unless otherwise specified by a keyword, regular expressions MUST NOT be
+considered to be implicitly anchored at either end.  All regular expression
+keywords in this specification and its companion documents are un-anchored.
+
+Regular expressions SHOULD be built with the "u" flag (or equivalent) to provide
+Unicode support, or processed in such a way which provides Unicode support as
+defined by ECMA-262.
+
+Furthermore, given the high disparity in regular expression constructs support,
+schema authors SHOULD limit themselves to the following regular expression
+tokens:
+
+* individual Unicode characters, as defined by the
+  JSON specification ({{!RFC8259}});
+* simple character classes (\[abc\]), range character classes (\[a-z\]);
+* complemented character classes (\[^abc\], \[^a-z\]);
+* simple quantifiers: "+" (one or more), "\*" (zero or more), "?" (zero or
+  one), and their lazy versions ("+?", "\*?", "??");
+* range quantifiers: "{x}" (exactly x occurrences), "{x,y}" (at least x, at
+  most y, occurrences), {x,} (x occurrences or more), and their lazy
+  versions;
+* the beginning-of-input ("^") and end-of-input ("$") anchors;
+* simple grouping ("(...)") and alternation ("\|").
+
+Finally, implementations MUST NOT take regular expressions to be
+anchored, neither at the beginning nor at the end. This means, for instance,
+the pattern "es" matches "expression".
+
+
+# Extensibility
+
+## Non-JSON Instances
+
+It is possible to use JSON Schema with a superset of the JSON Schema data model,
+where an instance may be outside any of the six JSON data types.
+
+In this case, annotations still apply; but most validation keywords will not be useful,
+as they will always pass or always fail.
+
+A custom vocabulary may define support for a superset of the core data model.
+The schema itself may only be expressible in this superset;
+for example, to make use of the "const" keyword.
+
+
+## Schema Vocabularies
+
+A schema vocabulary, or simply a vocabulary, is a set of keywords,
+their syntax, and their semantics.  A vocabulary is generally organized
+around a particular purpose.  Different uses of JSON Schema, such
+as validation, hypermedia, or user interface generation, will
+involve different sets of vocabularies.
+
+Vocabularies are the primary unit of re-use in JSON Schema, as schema
+authors can indicate what vocabularies are required or optional in
+order to process the schema.  Since vocabularies are identified by URIs
+in the meta-schema, generic implementations can load extensions to support
+previously unknown vocabularies.  While keywords can be supported outside
+of any vocabulary, there is no analogous mechanism to indicate individual
+keyword usage.
+
+A schema vocabulary can be defined by anything from an informal description
+to a standards proposal, depending on the audience and interoperability
+expectations.  In particular, in order to facilitate vocabulary use within
+non-public organizations, a vocabulary specification need not be published
+outside of its scope of use.
+
+## Meta-Schemas
+
+A schema that itself describes a schema is called a meta-schema.
+Meta-schemas are used to validate JSON Schemas and specify which vocabularies
+they are using.
+
+Meta-schemas
+that use the ["$vocabulary" keyword](#vocabulary-keyword)
+to declare the vocabularies in use MUST explicitly list the Core vocabulary,
+which MUST have a value of true indicating that it is required.
+
+Meta-schemas that do not use "$vocabulary" MUST be considered to
+require the Core vocabulary as if its URI were present with a value of true.
+
+
+Typically, a meta-schema will specify a set of vocabularies, and validate
+schemas that conform to the syntax of those vocabularies.  However, meta-schemas
+and vocabularies are separate in order to allow meta-schemas to validate
+schema conformance more strictly or more loosely than the vocabularies'
+specifications call for.  Meta-schemas may also describe and validate
+additional keywords that are not part of a formal vocabulary.
+
+Meta-schemas and vocabularies together are used to inform an implementation
+how to interpret a schema.  Every schema has a meta-schema, which can be declared
+using the "$schema" keyword.
+
+The meta-schema serves two purposes:
+
+1. Declaring the vocabularies in use
+    * The "$vocabulary" keyword, when it appears in a meta-schema, declares
+      which vocabularies are available to be used in schemas that refer
+      to that meta-schema.  Vocabularies define keyword semantics,
+      as well as their general syntax.
+2. Describing valid schema syntax
+    * A schema MUST successfully validate against its meta-schema, which
+      constrains the syntax of the available keywords.  The syntax described
+      is expected to be compatible with the vocabularies declared; while
+      it is possible to describe an incompatible syntax, such a meta-schema
+      would be unlikely to be useful.
+
+Meta-schemas are separate from vocabularies to allow for
+vocabularies to be combined in different ways, and for meta-schema authors
+to impose additional constraints such as forbidding certain keywords, or
+performing unusually strict syntactical validation, as might be done
+during a development and testing cycle.  Each vocabulary typically identifies
+a meta-schema consisting only of the vocabulary's keywords.
+
+Meta-schema authoring is an advanced usage of JSON Schema, so the design of
+meta-schema features emphasizes flexibility over simplicity.
+
+## Default JSON Schema Dialect
+
+The current URI for the default JSON Schema dialect meta-schema is
+<eref target="https://json-schema.org/draft/2020-12/schema"/>.
+For schema author convenience, this meta-schema describes a dialect
+consisting of all vocabularies
+defined in this specification,
+as well as two former keywords which are reserved for a transitional period.
+Individual vocabulary and vocabulary meta-schema URIs are given for
+each section below.  Certain vocabularies are optional to support, which
+is explained in detail in the relevant sections.
+
+Updated vocabulary and meta-schema URIs may be published between
+specification drafts in order to correct errors.
+
 
 # Security Considerations {#security}
 
@@ -3801,7 +3860,7 @@ Shawn Silverman,
 and Karen Etheridge
 for their submissions and patches to the document.
 
-# ChangeLog
+# Change Log
 
 [^22]
 
@@ -3810,7 +3869,9 @@ for their submissions and patches to the document.
 Compared to the "2020-12" version of JSON Schema, this draft makes the following changes.
 
 * Consolidate the 2020-12 core and validation documents
-* Reorganize the Table of Contents somewhat for readability
+* Delevel headers for a more readable Table of Contents
+* Shift terminology to a terminology section
+* Reorder conceptually: intro, keywords, processing and output, extensibility.
 
 
 * Initial draft.
