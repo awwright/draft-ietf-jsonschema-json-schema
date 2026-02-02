@@ -148,6 +148,12 @@ A JSON Schema document, or simply a *schema*, is a JSON document used to describ
 and constrain any instances of the schema.  As a JSON document, a schema may
 also be an instance of some meta-schema.
 
+**Schema Resource**
+
+A JSON *Schema Resource* is a schema tied to a URI.  It is a schema which is
+canonically identified (in the sense of {{?RFC6596}}) by an
+absolute URI ({{!RFC3986, Section 4.3}}).
+
 **Keyword**
 
 JSON Schema works by defining keywords with specific behavior.  A *keyword* appears
@@ -167,20 +173,17 @@ meta-schema.
 
 **Root schema**
 
-The root schema is the schema that comprises the entire JSON document
-in question.  It distinguishes
+The root schema is the top-level schema object that serves as the starting point
+and container for all of a schema's rules and annotations.  It typically defines
+the Base URI for the entire document.
 
 **Subschema**
 
-A subschema relates to a root schema, defining and constraining part of the
-instances of the root schema.
-
-**Schema Resource**
-
-A JSON *Schema resource* is tied to a URI.  It is a schema which is
-canonically identified (in the sense of {{?RFC6596}}) by an
-absolute URI ({{!RFC3986, Section 4.3}}).
-
+A subschema is a schema that happens to be located inside another schema.
+Keywords like 'items', 'properties', 'additionalProperties', 'anyOf' and more
+are hold subschemas. A subschema can be directly inside its parent schema,
+can be elswhere in the Schema Document (using a fragment reference), or
+in a separate document (using an absolute reference).
 
 # Overall Definitions and Requirements
 
