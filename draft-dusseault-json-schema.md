@@ -150,7 +150,8 @@ also be an instance of some meta-schema.
 
 **Schema Resource**
 
-A JSON *Schema Resource* is a schema tied to a URI.  It is a schema which is
+A JSON *Schema resource* is a schema uniquely identified by a URI, in
+contrast to an anonymous schema which has no URI.  A schema is
 canonically identified (in the sense of {{?RFC6596}}) by an
 absolute URI ({{!RFC3986, Section 4.3}}).
 
@@ -180,9 +181,12 @@ the Base URI for the entire document.
 **Subschema**
 
 A subschema is a schema that happens to be located inside another schema.
-Keywords like 'items', 'properties', 'additionalProperties', 'anyOf' and more
-are hold subschemas. A subschema can be directly inside its parent schema,
-can be elswhere in the Schema Document (using a fragment reference), or
+Structural keywords like 'items' and 'properties' use subschemas to describe
+structure inside arrays and objects. Aggregation keywords like 'anyOf' and
+'not' direct how to apply the subschemas they hold.
+
+A subschema can be directly inside its parent schema,
+can be elsewhere in the Schema Document (using a fragment reference), or
 in a separate document (using an absolute reference).
 
 # Overall Definitions and Requirements
