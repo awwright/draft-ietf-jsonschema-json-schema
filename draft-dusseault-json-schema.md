@@ -425,21 +425,6 @@ An instance may be any valid JSON value as defined by JSON ({{!RFC8259}}).
 JSON Schema imposes no restrictions on type: JSON Schema can describe any JSON
 value, including, for example, null.
 
-### Programming Language Independence {#language}
-
-JSON Schema is programming language agnostic, and supports the full range of
-values described in the data model.
-Be aware, however, that some languages and JSON parsers may not be able to
-represent in memory the full range of values describable by JSON.
-
-### Mathematical Integers {#integers}
-
-Some programming languages and parsers use different internal representations
-for floating point numbers than they do for integers.
-
-For consistency, integer JSON numbers SHOULD NOT be encoded with a fractional
-part.
-
 ### Requirements for handling extensions {#extending}
 
 Additional schema keywords and schema vocabularies MAY be defined
@@ -1786,7 +1771,7 @@ A regular expression, which SHOULD be valid according to the
 {{ECMA262}} regular expression dialect.
 
 Implementations that validate formats MUST accept at least the subset of
-ECMA-262 defined in [Regular Expressions](#regex-interop)
+ECMA-262 defined in [Regular Expressions](#regex)
 section of this specification, and SHOULD accept all valid ECMA-262 expressions.
 
 # A Vocabulary for the Contents of String-Encoded Data {#content}
@@ -3205,41 +3190,6 @@ For convenience, JSON Schema has been provided to validate output generated
 by implementations.  Its URI is:
 [https://json-schema.org/draft/2020-12/output/schema](https://json-schema.org/draft/2020-12/output/schema).
 
-# Regular Expressions {#regex-interop}
-
-Keywords MAY use regular expressions to express constraints, or constrain
-the instance value to be a regular expression.
-These regular expressions SHOULD be valid according to the regular expression
-dialect described in {{ECMA262}}, Section 21.2.1.
-
-Unless otherwise specified by a keyword, regular expressions MUST NOT be
-considered to be implicitly anchored at either end.  All regular expression
-keywords in this specification and its companion documents are un-anchored.
-
-Regular expressions SHOULD be built with the "u" flag (or equivalent) to provide
-Unicode support, or processed in such a way which provides Unicode support as
-defined by ECMA-262.
-
-Furthermore, given the high disparity in regular expression constructs support,
-schema authors SHOULD limit themselves to the following regular expression
-tokens:
-
-* individual Unicode characters, as defined by the
-  JSON specification ({{!RFC8259}});
-* simple character classes (\[abc\]), range character classes (\[a-z\]);
-* complemented character classes (\[^abc\], \[^a-z\]);
-* simple quantifiers: "+" (one or more), "\*" (zero or more), "?" (zero or
-  one), and their lazy versions ("+?", "\*?", "??");
-* range quantifiers: "{x}" (exactly x occurrences), "{x,y}" (at least x, at
-  most y, occurrences), {x,} (x occurrences or more), and their lazy
-  versions;
-* the beginning-of-input ("^") and end-of-input ("$") anchors;
-* simple grouping ("(...)") and alternation ("\|").
-
-Finally, implementations MUST NOT take regular expressions to be
-anchored, neither at the beginning nor at the end. This means, for instance,
-the pattern "es" matches "expression".
-
 
 # Extensibility
 
@@ -3393,6 +3343,59 @@ of that media type or encoding.  For example, the security considerations
 Scripting Media Types ({{?RFC4329}}) apply when
 processing JavaScript or ECMAScript encoded within a JSON string.
 
+# Interoperability Considerations
+
+
+## Programming Language Independence {#language}
+
+JSON Schema is programming language agnostic, and supports the full range of
+values described in the data model.
+Be aware, however, that some languages and JSON parsers may not be able to
+represent in memory the full range of values describable by JSON.
+
+## Mathematical Integers {#integers}
+
+Some programming languages and parsers use different internal representations
+for floating point numbers than they do for integers.
+
+For consistency, integer JSON numbers SHOULD NOT be encoded with a fractional
+part.
+
+## Regular Expressions {#regex-interop}
+
+Keywords MAY use regular expressions to express constraints, or constrain
+the instance value to be a regular expression.
+These regular expressions SHOULD be valid according to the regular expression
+dialect described in {{ECMA262}}, Section 21.2.1.
+
+Unless otherwise specified by a keyword, regular expressions MUST NOT be
+considered to be implicitly anchored at either end.  All regular expression
+keywords in this specification and its companion documents are un-anchored.
+
+Regular expressions SHOULD be built with the "u" flag (or equivalent) to provide
+Unicode support, or processed in such a way which provides Unicode support as
+defined by ECMA-262.
+
+Furthermore, given the high disparity in regular expression constructs support,
+schema authors SHOULD limit themselves to the following regular expression
+tokens:
+
+* individual Unicode characters, as defined by the
+  JSON specification ({{!RFC8259}});
+* simple character classes (\[abc\]), range character classes (\[a-z\]);
+* complemented character classes (\[^abc\], \[^a-z\]);
+* simple quantifiers: "+" (one or more), "\*" (zero or more), "?" (zero or
+  one), and their lazy versions ("+?", "\*?", "??");
+* range quantifiers: "{x}" (exactly x occurrences), "{x,y}" (at least x, at
+  most y, occurrences), {x,} (x occurrences or more), and their lazy
+  versions;
+* the beginning-of-input ("^") and end-of-input ("$") anchors;
+* simple grouping ("(...)") and alternation ("\|").
+
+Finally, implementations MUST NOT take regular expressions to be
+anchored, neither at the beginning nor at the end. This means, for instance,
+the pattern "es" matches "expression".
+
 # IANA Considerations
 
 ## application/schema+json
@@ -3408,7 +3411,7 @@ The proposed MIME media type for JSON Schema is defined as follows:
 * Security considerations: See {{security}} above.
 * Interoperability considerations: See {{language}},
   {{integers}}, and
-  {{regex}} above.
+  {{regex-interop}} above.
 * Fragment identifier considerations: See {{fragments}}.
 
 ## application/schema-instance+json
@@ -3425,7 +3428,7 @@ a JSON Schema-specific media type is defined as follows:
 * Security considerations: See {{security}} above.
 * Interoperability considerations: See {{language}},
   {{integers}}, and
-  {{regex}} above.
+  {{regex-interop}} above.
 * Fragment identifier considerations: See {{fragments}}.
 
 --- back
