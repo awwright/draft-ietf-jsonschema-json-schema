@@ -189,12 +189,18 @@ A subschema can be directly inside its parent schema,
 can be elsewhere in the Schema Document (using a fragment reference), or
 in a separate document (using an absolute reference).
 
+**Implementation**
+
+An implementation is software that implements this specification.  Some
+implementations validate instances, but some implementations  generate
+documentation, data or code based on a schema.
+
 # Overall Definitions and Requirements
 
-This section is the start of normative requirements especially for validation
-implementors.  However, a practitioner
-may wish to check the basic meaning of terms defined above and skip to
-{{keyword-behaviors}} where specific keywords and purposes begin to be defined.
+This section is the start of normative requirements especially for
+implementations.  However, a practitioner may wish to check the basic meaning
+of terms defined above and skip to{{keyword-behaviors}} where specific keywords
+and purposes begin to be defined.
 
 ## JSON Schema Documents {#schema-document}
 
@@ -449,8 +455,8 @@ the instance satisfy all asserted constraints, then the instance is
 said to be valid against the schema.
 
 Each schema object is independently evaluated against each instance location
-to which it applies.  This greatly simplifies the implementation requirements
-for validators by ensuring that they do not need to maintain state across
+to which it applies.  This greatly simplifies implementation requirements
+by ensuring that implementations do not need to maintain state across
 the document-wide validation process.
 
 This specification defines a set of assertion keywords, as well as a small vocabulary
@@ -489,7 +495,7 @@ begin with a character other than "$" to avoid possible future collisions.
 
 ## Environment
 
-Environment keywords MUST be read by validators before other keywords
+Environment keywords MUST be read by implementations before other keywords
 may be evaluated, as they are capable of impacting the behavior of other keywords.
 
 ### "$schema"
@@ -555,7 +561,7 @@ resource intended for use as a meta-schema.  It MUST NOT appear in subschemas.
 The "$vocabulary" keyword MUST be ignored in schema resources that
 are not being processed as a meta-schema.  This allows validating
 a meta-schema M against its own meta-schema M' without requiring
-the validator to understand the vocabularies declared by M.
+the implementation to understand the vocabularies declared by M.
 
 #### Default vocabularies
 
@@ -2091,14 +2097,14 @@ see [Usage for Hypermedia](#hypermedia).
 
 Implementations SHOULD be able to associate arbitrary URIs with an arbitrary
 schema and/or automatically associate a schema's "$id"-given URI, depending
-on the trust that the validator has in the schema.  Such URIs and schemas
+on the trust that the implementation has in the schema.  Such URIs and schemas
 can be supplied to an implementation prior to processing instances, or may
 be noted within a schema document as it is processed, producing associations
 as shown in {{id-examples}}.
 
 A schema MAY (and likely will) have multiple URIs, but there is no way for a
 URI to identify more than one schema. When multiple schemas try to identify
-as the same URI, validators SHOULD raise an error condition.
+as the same URI, an implementation SHOULD raise an error condition.
 
 ### Detecting a Meta-Schema
 
@@ -2319,7 +2325,7 @@ MAY be validated by applying the appropriate meta-schema.
 
 A schema MUST NOT be run into an infinite loop against an instance. For
 example, if two schemas "#alice" and "#bob" both have an "allOf" property
-that refers to the other, a naive validator might get stuck in an infinite
+that refers to the other, a naive implementation might get stuck in an infinite
 recursive loop trying to validate the instance.  Schemas SHOULD NOT make
 use of infinite recursive nesting like this; the behavior is undefined.
 
@@ -3299,11 +3305,10 @@ specification drafts in order to correct errors.
 Both schemas and instances are JSON values. As such, all security considerations
 defined in {{!RFC8259}} apply.
 
-Instances and schemas are both frequently written by untrusted third parties, to be
-deployed on public Internet servers.
-Validators should take care that the parsing and validating against schemas does not consume excessive
-system resources.
-Validators MUST NOT fall into an infinite loop.
+Instances and schemas are both frequently written by untrusted third parties, to
+be deployed on public Internet servers. Implementations should take care that
+the parsing and validating against schemas does not consume excessive system
+resources. Implementations MUST NOT fall into an infinite loop.
 
 A malicious party could cause an implementation to repeatedly collect a copy
 of a very large value as an annotation.  Implementations SHOULD guard against
