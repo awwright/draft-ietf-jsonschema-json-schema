@@ -615,19 +615,12 @@ Requirements on $id value:
 * MUST be a string
 * MUST be a valid URI reference ({{!RFC3986, Section 4.1}})
 * SHOULD be normalized
-* SHOULD be an absolute URI ({{!RFC3986, Section 4.3}})
 * MUST NOT have a fragment ({{!RFC3986, Section 3.5}})
 
-The $ref keyword is where $id values most commonly show up again.
-If a $ref value is an absolute URI, an implementation might or might not
-be able to load the referenced schema, but it is an unambiguous identifier
-even across separate documents in a large ecosystem of schemas. See {{refs}}
-for specific requirements and alternatives for $ref usage.
-
-The $id keyword also allows *relative URI* references ({{!RFC3986, Section 4.2}}).
-This functionality is a bit more challenging to use and readers should
-refer to {{embedded}} and {{id-examples}} to understand how it works
-and what are its pitfalls.
+The value of an $id may be a full URI or a *relative URI* ({{!RFC3986, Section
+4.2}}). When a relative URI is used, there are rules for combining it with the
+resource's base-URI.  Read {{relative-uris}} and {{id-examples}} to understand
+how that must be done.
 
 Note that an URI does not have to be a URL. Even if it is a URL, the
 URL may not resolve and return a schema.  Nevertheless, the URI still
@@ -635,6 +628,8 @@ identifies the schema.
 
 The presence of "$id" in a subschema indicates that the subschema constitutes
 a distinct schema resource within a single schema document.
+
+See also the $ref keyword ({{refs}}), where $id values are frequently used.
 
 
 #### Identifying the root schema
@@ -2170,26 +2165,16 @@ this to &lt;https://example.net/other.json&gt;, which is not defined in this
 document.  If a schema with that identifier has otherwise been supplied to
 the implementation, it can also be used automatically.[^8]
 
-### Here be dragons
+### Relative URIs {#relative-uris}
 
-This specification recommends that schema authors use absolute URIs in the $id
-keyword ({{id-keyword}}).  The $anchor keyword ({{anchors}}) can also be used
-to provide an in-document identifier without the formality of an absolute
-URI.
+Many hypermedia contexts (like HTML) make use of full URIs, anchors/names, and
+relative URIs.  In JSON Schema, different contexts and use cases may make any
+of these three approaches the most convenient and least brittle; but *relative
+URIs* do require the most care in implementations.
 
-A third common approach in hypermedia, along with absolute URIs and
-anchors/names, is to use relative URIs. Earlier JSON Schema specifications did
-not discourage this, and schema authors found that changes in naming and
-structure cause frequent errors. However, there are some use cases that
-benefit enough from this feature to outweigh the brittleness of structural
-references, so requirements for this feature are described here.
-
-Because relative references are so useful in some cases, a fully conformant
-implementation MUST handle them, with the following guidance hopefully
+A fully conformant implementation MUST handle relative URIs, with the
+following guidance hopefully
 keeping implementation logic and overhead to a reasonable level.
-
-### Base URI and Relative URIs
-
 A schema's $id acts as a base URI (see {{!RFC3986, Section 5.1.1}}) for
 relative URI references within the schema.
 
