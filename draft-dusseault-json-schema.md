@@ -604,29 +604,32 @@ as those listed here.
 ### "$id" {#id-keyword}
 
 The $id keyword identifies a schema resource with its *canonical URI* (in the
-sense of {{?RFC6596}}). Identification is needed so that the schema can be
+sense of {{?RFC6596}}). Identification makes it easier for a schema to be
 referenced, especially from other schemas, allowing re-use, modularity and
-extensibility of schemas.
+extensibility of schemas.  An identifier is a more stable way to reference
+a schema than its location (either its URL on the Web or as a location within
+the structure of a parent schema).
 
 Requirements on $id value:
 
 * MUST be a string
-* MUST be a valid URI reference ({{!RFC3986, Section 4.1}}),
+* MUST be a valid URI reference ({{!RFC3986, Section 4.1}})
 * SHOULD be normalized
-* SHOULD be an absolute URI ({{!RFC3986, Section 4.3}} without a fragment.
+* SHOULD be an absolute URI ({{!RFC3986, Section 4.3}})
+* MUST NOT have a fragment ({{!RFC3986, Section 3.5}})
 
-The $ref keyword {{refs}} is where $id values most commonly show up again.
-A $ref value with an absolute URI may or may not allow an implementation to
-load the referenced schema, but it is an unambiguous identifier even across
-separate documents in a large ecosystem of schemas.
+The $ref keyword is where $id values most commonly show up again.
+If a $ref value is an absolute URI, an implementation might or might not
+be able to load the referenced schema, but it is an unambiguous identifier
+even across separate documents in a large ecosystem of schemas. See {{refs}}
+for specific requirements and alternatives for $ref usage.
 
-The $id keyword also allows schema resources inside the identified schema to
-be identified with relative URI references ({{!RFC3986, Section 4.2}}).
+The $id keyword also allows *relative URI* references ({{!RFC3986, Section 4.2}}).
 This functionality is a bit more challenging to use and readers should
 refer to {{embedded}} and {{id-examples}} to understand how it works
 and what are its pitfalls.
 
-Note that an absolute URI does not have to be a URL. Even if it is a URL, the
+Note that an URI does not have to be a URL. Even if it is a URL, the
 URL may not resolve and return a schema.  Nevertheless, the URI still
 identifies the schema.
 
