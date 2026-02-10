@@ -603,41 +603,36 @@ as those listed here.
 
 ### "$id" {#id-keyword}
 
-To differentiate between schemas in a vast ecosystem, schemas are
-identified by URIs ({{!RFC3986}}), and can embed references
-to other schemas by specifying their URI.
+The $id keyword identifies a schema resource with its *canonical URI* (in the
+sense of {{?RFC6596}}). Explicit identification makes it easier for a schema to be
+referenced, especially from other schemas, allowing re-use, modularity and
+extensibility of schemas.  An explicit identifier is a more stable way to reference
+a schema than its location (either its URL on the Web or as a location within
+the structure of a parent schema).
 
-Several keywords can accept a relative URI-reference ({{!RFC3986, Section 4.2}}),
-or a value used to construct a relative URI-reference.  For these keywords,
-it is necessary to establish a base URI in order to resolve the reference.
+Requirements on $id value:
 
-The "$id" keyword identifies a schema resource with its
-canonical URI ({{?RFC6596}}).
+* MUST be a string
+* MUST be a valid URI reference ({{!RFC3986, Section 4.1}})
+* SHOULD be normalized
+* MUST NOT have a fragment ({{!RFC3986, Section 3.5}})
 
-Note that this URI is an identifier and not necessarily a network locator.
-In the case of a network-addressable URL, a schema need not be downloadable
-from its canonical URI.
+The value of an $id may be a full URI or a *relative reference*
+({{!RFC3986, Section 4.2}}). When a relative URI is used, knowing the base URI
+becomes important.  Read {{relative-refs}} and {{id-examples}} to understand
+how that must be done.
 
-If present, the value for this keyword MUST be a string, and MUST represent a
-valid URI-reference ({{!RFC3986, Section 4.1}}).  This URI-reference
-SHOULD be normalized, and MUST resolve to an
-absolute-URI ({{!RFC3986, Section 4.3}}; without a fragment).
-
-The resulting absolute-URI also serves as the base URI for relative URI-references
-in keywords within the schema resource, in accordance with
-{{!RFC3986, Section 5.1.1}} regarding base URIs
-embedded in content.
+Note that an URI does not have to be a URL. Even if it is a URL, the URL may not
+resolve and return a schema, and implementations are not urged to automatically
+resolve network references and fetch schemas (see
+{{loading-schemas}}). Nevertheless, the URI still identifies the schema.
 
 The presence of "$id" in a subschema indicates that the subschema constitutes
-a distinct schema resource within a single schema document.  Furthermore,
-in accordance with {{!RFC3986, Section 5.1.2}}
-regarding encapsulating entities, if an "$id" in a subschema is a relative
-URI-reference, the base URI for resolving that reference is the URI of
-the parent schema resource.
+a distinct schema resource within a single schema document.
 
-If no parent schema object explicitly identifies itself as a resource
-with "$id", the base URI is that of the entire document, as established
-by the steps given in the [previous section](#initial-base).
+See also the $anchor keyword ({{anchors}}) for naming subschemas, and the
+$ref keyword ({{refs}}) in which $id and $anchor values are frequently used.
+
 
 #### Identifying the root schema
 
@@ -655,7 +650,7 @@ without requiring JSON Pointer references to be updated.
 
 The "$anchor" and "$dynamicAnchor" keywords are used to specify such
 fragments.  They are identifier keywords that can only be used to create
-plain name fragments, rather than absolute URIs as seen with "$id".
+plain name fragments.
 
 The base URI to which the resulting fragment is appended is the canonical
 URI of the schema resource containing the "$anchor" or "$dynamicAnchor"
@@ -1753,7 +1748,7 @@ IRI Template specification.
 
 These attributes apply to string instances.
 
-To allow for both absolute and relative JSON Pointers, use "anyOf" or
+To allow for both regular and relative JSON Pointers, use "anyOf" or
 "oneOf" to indicate support for either format.
 
 #### "json-pointer"
@@ -2085,7 +2080,7 @@ Unless the "$id" keyword described in an earlier section is present in the
 root schema, this base URI SHOULD be considered the canonical URI of the
 schema document's root schema resource.
 
-### Loading a referenced schema
+### Loading a referenced schema {#loading-schemas}
 
 The use of URIs to identify remote schemas does not necessarily mean anything is downloaded,
 but instead JSON Schema implementations SHOULD understand ahead of time which schemas they will be using,
@@ -2158,7 +2153,7 @@ For example, consider this schema:
 }
 ~~~
 
-When an implementation encounters the &lt;#/$defs/single&gt; schema,
+In this example, when an implementation encounters the &lt;#/$defs/single&gt; schema,
 it resolves the "$anchor" value as a fragment name against the current
 base URI to form &lt;https://example.net/root.json#item&gt;.
 
@@ -2172,11 +2167,35 @@ this to &lt;https://example.net/other.json&gt;, which is not defined in this
 document.  If a schema with that identifier has otherwise been supplied to
 the implementation, it can also be used automatically.[^8]
 
+### Relative References {#relative-refs}
+
+Many hypermedia contexts (like HTML) make use of full URIs, anchors/names, and
+*relative references* ({{RFC3986, Section 5.1}}).
+In JSON Schema, different contexts and use cases may make any
+of these three approaches the most convenient and least brittle; but relative
+references do require the most care in implementations.
+
+A fully conformant implementation MUST handle relative references, with the
+following guidance hopefully
+keeping implementation logic and overhead to a reasonable level.
+A schema's $id acts as a base URI (see {{!RFC3986, Section 5.1.1}}) for
+relative references within the schema.
+
+In accordance with {{!RFC3986, Section 5.1.2}}
+regarding encapsulating entities, if an "$id" in a subschema is a relative
+reference, the base URI for resolving that reference is the URI of
+the parent schema resource.
+
+If no parent schema object explicitly identifies itself as a resource
+with "$id", the base URI is that of the entire document, as established
+by the steps given in {{initial-base}}.
+
+
 ### JSON Pointer fragments and embedded schema resources {#embedded}
 
-Since JSON Pointer URI fragments are constructed based on the structure
-of the schema document, an embedded schema resource and its subschemas
-can be identified by JSON Pointer fragments relative to either its own
+JSON Pointer URI fragments are constructed based on the structure
+of the schema document, allowing an embedded schema resource and its subschemas
+to be identified by JSON Pointer fragments relative to either its own
 canonical URI, or relative to any containing resource's URI.
 
 Conceptually, a set of linked schema resources should behave
@@ -2274,7 +2293,7 @@ documents do not require altering.
 
 Each embedded JSON Schema Resource MUST identify itself with a URI using the "$id" keyword,
 and SHOULD make use of the "$schema" keyword to identify the dialect it is using, in the root of the
-schema resource. It is RECOMMENDED that the URI identifier value of "$id" be an Absolute URI.
+schema resource. It is RECOMMENDED that the URI identifier value of "$id" be an absolute URI.
 
 When the Schema Resource referenced by a by-reference applicator is bundled, it is RECOMMENDED that
 the Schema Resource be located as a value of a "$defs" object at the containing schema's root.
