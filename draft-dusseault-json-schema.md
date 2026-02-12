@@ -623,8 +623,8 @@ becomes important.  Read {{relative-refs}} and {{id-examples}} to understand
 how that must be done.
 
 Note that an URI does not have to be a URL. Even if it is a URL, the URL may not
-resolve and return a schema, and implementations are not urged to automatically
-resolve network references and fetch schemas (see
+resolve and return a schema, and implementations are warned against automatically
+resolving network references to fetch schemas (see
 {{loading-schemas}}). Nevertheless, the URI still identifies the schema.
 
 The presence of "$id" in a subschema indicates that the subschema constitutes
@@ -694,10 +694,9 @@ and provides the ability to validate recursive structures through
 self-reference.
 
 The resolved URI produced by these keywords is not necessarily a network
-locator, only an identifier. A schema need not be downloadable from the
-address if it is a network-addressable URL, and implementations SHOULD NOT
-assume they should perform a network operation when they encounter
-a network-addressable URI.
+locator, only an identifier. Even if it is a network locator,
+implementations should refer to {{loading-schemas}} about loading
+such schemas.
 
 The value of the "$ref" keyword MUST be a string which is a URI-Reference.
 Resolved against the current URI base, it produces the URI of the schema
@@ -2082,9 +2081,26 @@ schema document's root schema resource.
 
 ### Loading a referenced schema {#loading-schemas}
 
-The use of URIs to identify remote schemas does not necessarily mean anything is downloaded,
-but instead JSON Schema implementations SHOULD understand ahead of time which schemas they will be using,
-and the URIs that identify them.
+Although it's impossible to cover all use cases, we start by assuming
+that an implementation given a schema with references to other schemas
+not in the same document can be given instructions about those other
+documents, and the implementation therefore SHOULD NOT automatically
+dereference network locations or search the network for schemas not
+already loaded in.
+
+What should implementations do when the referenced schema is not known?
+The implementation could have error messages, flags or UX to explicitly
+get instructions to fetch a schema or to signal that it should be
+configured differently.  The examples
+from HTTP of same-origin policies would seem relevant here too, but
+such a feature has not yet been defined for JSON Schema.
+
+Some use cases may involve schema definitions that regularly are extended or
+updated by reference.  For example, a service hosting an evolving API might
+include documentation and requirements via JSON schemas,
+and the schemas might be intended for
+dynamic fetching and inclusion of sub-schemas, so placing an absolute
+requirement of pre-loading schema documents is not feasible.
 
 When schemas are downloaded,
 for example by a generic user-agent that does not know until runtime which schemas to download,
@@ -2165,7 +2181,7 @@ this same document and can therefore use automatically.
 When an implementation encounters the reference to "other.json", it resolves
 this to &lt;https://example.net/other.json&gt;, which is not defined in this
 document.  If a schema with that identifier has otherwise been supplied to
-the implementation, it can also be used automatically.[^8]
+the implementation, it can also be used automatically.
 
 ### Relative References {#relative-refs}
 
@@ -2371,16 +2387,18 @@ semantics to "$defs" do not allow for any intervening "$id" keywords,
 and therefore will behave correctly under implementations that attempt
 to use any reference target as a schema.  However, this behavior is
 
-## Associating Instances and Schemas
+## RESTful / Hypermedia Schema References {#hypermedia}
 
-### Usage for Hypermedia {#hypermedia}
-
-JSON has been adopted widely by HTTP servers for automated APIs and robots. This
-section describes how to enhance processing of JSON documents in a more RESTful
-manner when used with protocols that support media types and
+JSON and JSON schemas are not always used for HTTP
+resources or other hypermedia resources, and
+the rest of this document assumes no one protocol, nor does it even assume
+network access.  However since HTTP resources in JSON with JSON Schemas
+to describe them are pretty common in Web APIs, this section
+describes how to process JSON documents in a more RESTful
+manner when using protocols that support media types and
 Web linking ({{?RFC8288}}).
 
-#### Linking to a Schema
+### Linking to a Schema
 
 It is RECOMMENDED that instances described by a schema provide a link to
 a downloadable JSON Schema using the link relation "describedby", as defined by
@@ -2393,7 +2411,7 @@ Link header ({{!RFC8288}}). An example of such a header would be:
         Link: <https://example.com/my-hyper-schema>; rel="describedby"
 ~~~
 
-#### Usage Over HTTP
+### Usage Over HTTP
 
 When used for hypermedia systems over a network,
 HTTP ({{?RFC9110}}) is frequently the protocol of choice for
@@ -3707,7 +3725,8 @@ appropriate for certain use cases.
 
 The recursive nature of meta-schemas makes the "$dynamicAnchor"
 and "$dynamicRef" keywords particularly useful for extending
-existing meta-schemas, as can be seen in the JSON Hyper-Schema meta-schema
+existing meta-schemas, as can be seen in the JSON Hyper-Schema
+({{?I-D.handrews-json-schema-hyperschema}}) meta-schema
 which extends the Validation meta-schema.
 
 Meta-schemas may impose additional constraints, including describing
@@ -3803,7 +3822,8 @@ corresponding vocabulary, this new meta-schema must re-declare them.
 
 The standard meta-schemas that combine all vocabularies defined by
 the Core and Validation specification, and that combine all vocabularies
-defined by those specifications as well as the Hyper-Schema specification,
+defined by those specifications as well as the Hyper-Schema specification
+({{?I-D.handrews-json-schema-hyperschema}}),
 demonstrate additional complex combinations.  These URIs for these
 meta-schemas may be found in the Validation and Hyper-Schema specifications,
 respectively.
@@ -3941,12 +3961,6 @@ Compared to the "2020-12" version of JSON Schema, this draft makes the following
       drafts and an this draft dramatically demonstrates the utility
       of these keywords.
 
-[^8]: What should implementations do when the referenced schema is not known?
-      Are there circumstances in which automatic network dereferencing is
-      allowed?  A same origin policy?  A user-configurable option?  In the
-      case of an evolving API described by Hyper-Schema, it is expected that
-      new schemas will be added to the system dynamically, so placing an
-      absolute requirement of pre-loading schema documents is not feasible.
 
 [^9]: This is to avoid requiring implementations to keep track of a whole
       stack of possible base URIs and JSON Pointer fragments for each,
