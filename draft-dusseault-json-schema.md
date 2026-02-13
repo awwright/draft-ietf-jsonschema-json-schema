@@ -83,7 +83,11 @@ registers the "application/schema+json" media type to identify a JSON Schema
 resource, and the "application/schema-instance+json" media type to identify
 a resource that can be validated against a JSON Schema.
 
-JSON Schema uses keywords to assert constraints on JSON instances or provide
+The result of validating a JSON document against a JSON Schema can be
+framed as rules that decide if an *input* is in the *valid set* according to
+that schema. An input in the valid set is considered an *instance* of the schema.
+
+JSON Schema uses *keywords* to assert constraints on JSON documents or provide
 annotations with additional information.  Additional keywords combine other
 keywords or provide references to sub-schemas, features which allow more
 complex JSON data structures.
@@ -134,9 +138,16 @@ provide a useful quick reference.
 A JSON document is an information resource (series of octets) described by the
 application/json media type.
 
+**Input**
+
+A JSON document supplied to a validator or other implementation, in order to
+compare it to a schema, is an input until it is known to be in the valid set
+for that schema.
+
 **Instance**
 
-A JSON document to which a schema is applied is an *instance* of that schema.
+A JSON document that is in the valid set for a given schema is an *instance*
+of that schema.
 
 **Object**
 
@@ -145,8 +156,9 @@ A JSON document to which a schema is applied is an *instance* of that schema.
 **Schema / Schema Document**
 
 A JSON Schema document, or simply a *schema*, is a JSON document used to describe
-and constrain any instances of the schema.  As a JSON document, a schema may
-also be an instance of some meta-schema.
+and constrain JSON Documents.  Used in validation, the schema defines the valid
+set, or all possible instances that validate successfully.
+As a JSON document, a schema may also be an instance of some meta-schema.
 
 **Schema Resource**
 
@@ -192,7 +204,7 @@ in a separate document (using an absolute reference).
 **Implementation**
 
 An implementation is software that implements this specification.  Some
-implementations validate instances, but some implementations  generate
+implementations validate inputs, but some implementations generate
 documentation, data or code based on a schema.
 
 # Overall Definitions and Requirements
@@ -212,7 +224,8 @@ When a schema is an object, it can be seen to be a schema from the '$schema'
 keyword in the object.  See below for special treatment of the boolean schemas.
 
 
-Schemas are used to validate [instances](#instance), but each schema can itself
+Schemas are used to validate inputs that may be [instances](#instance) of the schema,
+but each schema can itself
 be interpreted as an instance (see [Meta-Schemas](#meta-schemas) for when and
 how this happens).
 
@@ -221,9 +234,9 @@ even when playing the role of an instance.
 
 ### Trivial schema documents
 
-The schema values "true"
-and "false" are trivial schemas that always produce themselves as assertion
-results, regardless of the instance that is validated with the boolean schema.
+The schema values "true" and "false" are trivial schemas. The valid set
+for the 'true' schema is all possible JSON documents, and the valid set
+for the 'false' schema is empty.
 The trivial boolean schemas exist to clarify schema author intent and
 facilitate schema processing optimizations.  They behave identically
 to the following schema objects (where "not" is part of the
@@ -283,9 +296,9 @@ they are processed in the same way, with the same available behaviors.
 
 ## Instance
 
-An instance is a JSON value or document evaluated against a schema.
-An instance has one of six primitive types, and a range of possible values
-depending on the type:
+An instance of a schema is a JSON value or document that is in the valid set of
+a schema. An instance has one of six primitive types, and a range of possible
+values depending on the type:
 
 null
 : A JSON "null" value
@@ -325,10 +338,11 @@ defined here.  As an example, "integer" is a reasonable type for a
 vocabulary to define as a value for a keyword, but the data model
 makes no distinction between integers and other numbers.
 
-### Instance Equality
+### Input Equality
 
-Two JSON instances are said to be equal if and only if they are of the same type
-and have the same value according to the data model. Specifically, this means:
+Two JSON inputs are said to be equal if and only if they are of the same type
+and have the same value according to the JSON data model.
+Specifically, this means:
 
 * both are null; or
 * both are true; or
@@ -346,6 +360,8 @@ properties in objects are unordered,
 there is no way to define multiple properties with the same key,
 and mere formatting differences (indentation, placement of commas, trailing
 zeros) are insignificant.
+Two equal inputs are guaranteed to yield identical validation results
+for a given schema, regardless of their original formatting.
 
 
 ## Keywords
@@ -447,14 +463,13 @@ for registering and implementing such handlers is implementation-dependent.
 
 ### Validation
 
-JSON Schema validation asserts constraints on the structure of instance data.
+JSON Schema validation applies the rules of a JSON Schema to determine
+if an input is in the valid set for that schema.
 An instance location that satisfies all asserted constraints is then
 annotated with any keywords that contain non-assertion information,
-such as descriptive metadata and usage hints.  If all locations within
-the instance satisfy all asserted constraints, then the instance is
-said to be valid against the schema.
+such as descriptive metadata and usage hints.
 
-Each schema object is independently evaluated against each instance location
+Each schema object is independently evaluated against each input location
 to which it applies.  This greatly simplifies implementation requirements
 by ensuring that implementations do not need to maintain state across
 the document-wide validation process.
@@ -701,12 +716,12 @@ such schemas.
 The value of the "$ref" keyword MUST be a string which is a URI-Reference.
 Resolved against the current URI base, it produces the URI of the schema
 to apply.  This resolution is safe to perform on schema load, as the
-process of evaluating an instance cannot change how the reference resolves.
+process of evaluating an input cannot change how the reference resolves.
 
 
 The "$dynamicRef" keyword is an applicator that allows for deferring the
 full resolution until runtime, at which point it is resolved each time it is
-encountered while evaluating an instance.
+encountered while evaluating an input.
 
 Together with "$dynamicAnchor", "$dynamicRef" implements a cooperative
 extension mechanism that is primarily useful with recursive schemas
@@ -820,11 +835,11 @@ keywords in this vocabulary:
 
 ## Keywords for Applying Subschemas in Place {#in-place}
 
-These keywords apply subschemas to the same location in the instance
+These keywords apply subschemas to the same location in the input
 as the parent schema is being applied.  They allow combining
 or modifying the subschema results in various ways.
 
-Subschemas of these keywords evaluate the instance completely independently
+Subschemas of these keywords evaluate the input completely independently
 such that the results of one such subschema MUST NOT impact the results of sibling
 subschemas.  Therefore subschemas may be applied in
 any order.
@@ -850,7 +865,7 @@ entirely ignored.
 This keyword's value MUST be a non-empty array.
 Each item of the array MUST be a valid JSON Schema.
 
-An instance validates successfully against this keyword if it validates
+An input validates successfully against this keyword if it validates
 successfully against all schemas defined by this keyword's value.
 
 ### "anyOf"
@@ -858,7 +873,7 @@ successfully against all schemas defined by this keyword's value.
 This keyword's value MUST be a non-empty array.
 Each item of the array MUST be a valid JSON Schema.
 
-An instance validates successfully against this keyword if it validates
+An input validates successfully against this keyword if it validates
 successfully against at least one schema defined by this keyword's value.
 Note that when annotations are being collected, all subschemas MUST
 be examined so that annotations are collected from each subschema
@@ -869,14 +884,14 @@ that validates successfully.
 This keyword's value MUST be a non-empty array.
 Each item of the array MUST be a valid JSON Schema.
 
-An instance validates successfully against this keyword if it validates
+An input validates successfully against this keyword if it validates
 successfully against exactly one schema defined by this keyword's value.
 
 ### "not"
 
 This keyword's value MUST be a valid JSON Schema.
 
-An instance is valid against this keyword if it fails to validate
+An input is valid against this keyword if it fails to validate
 successfully against the schema defined by this keyword.
 
 
@@ -889,12 +904,12 @@ has no direct effect on the overall validation
 result.  Rather, it controls which of the "then"
 or "else" keywords are evaluated.
 
-Instances that successfully validate against this
+Inputs that successfully validate against this
 keyword's subschema MUST also be valid against
 the subschema value of the "then" keyword, if
 present.
 
-Instances that fail to validate against this
+Iputs that fail to validate against this
 keyword's subschema MUST also be valid against
 the subschema value of the "else" keyword, if
 present.
@@ -908,35 +923,35 @@ the keyword is present without either "then" or "else".
 
 This keyword's value MUST be a valid JSON Schema.
 
-When "if" is present, and the instance successfully
+When "if" is present, and the input successfully
 validates against its subschema, then validation
-succeeds against this keyword if the instance also
+succeeds against this keyword if the input also
 successfully validates against this keyword's subschema.
 
 This keyword has no effect when "if" is absent, or
-when the instance fails to validate against its
+when the input fails to validate against its
 subschema.  Implementations MUST NOT evaluate
-the instance against this keyword, for either validation
+the input against this keyword, for either validation
 or annotation collection purposes, in such cases.
 
 ### "else"
 
 This keyword's value MUST be a valid JSON Schema.
 
-When "if" is present, and the instance fails to
+When "if" is present, and the input fails to
 validate against its subschema, then validation
-succeeds against this keyword if the instance
+succeeds against this keyword if the input
 successfully validates against this keyword's subschema.
 
 This keyword has no effect when "if" is absent, or
-when the instance successfully validates against its
+when the input successfully validates against its
 subschema.  Implementations MUST NOT evaluate
-the instance against this keyword, for either validation
+the input against this keyword, for either validation
 or annotation collection purposes, in such cases.
 
 ### "dependentSchemas"
 
-This keyword specifies subschemas that are evaluated if the instance
+This keyword specifies subschemas that are evaluated if the input
 is an object and contains a certain property.
 
 This keyword's value MUST be an object.
@@ -957,7 +972,7 @@ subschema(s) to array items, and combining their results.
 
 The value of "prefixItems" MUST be a non-empty array of valid JSON Schemas.
 
-Validation succeeds if each element of the instance validates
+Validation succeeds if each element of the input validates
 against the schema at the same position, if any.  This keyword
 does not constrain the length of the array.  If the array is longer
 than this keyword's value, this keyword validates only the
@@ -976,15 +991,15 @@ an empty array.
 
 The value of "items" MUST be a valid JSON Schema.
 
-This keyword applies its subschema to all instance elements
+This keyword applies its subschema to all input elements
 at indexes greater than the length of the "prefixItems" array
 in the same schema object, as reported by the annotation result
 of that "prefixItems" keyword.  If no such annotation
-result exists, "items" applies its subschema to all instance
+result exists, "items" applies its subschema to all input
 array elements.[^12]
 
 If the "items" subschema is applied to any
-positions within the instance array, it produces an
+positions within the input array, it produces an
 annotation result of boolean true, indicating that all remaining array
 elements have been evaluated against this keyword's subschema.
 This annotation affects the behavior of "unevaluatedItems" in the
@@ -1002,7 +1017,7 @@ Implementations that do not support annotation collection MUST do so.
 
 The value of this keyword MUST be a valid JSON Schema.
 
-An array instance is valid against "contains" if the number of elements
+An array input is valid against "contains" if the number of elements
 that are valid against its subschema is within the inclusive range of
 the minimum and (if any) maximum number of occurrences.
 
@@ -1020,7 +1035,7 @@ This keyword produces an annotation value which is an array of
 the indexes to which this keyword validates successfully when applying
 its subschema, in ascending order. The value MAY be a boolean "true" if
 the subschema validates successfully when applied to every index of the
-instance. The annotation MUST be present if the instance array to which
+instance. The annotation MUST be present if the input array to which
 this keyword's schema applies is empty.
 
 This annotation affects the behavior of "unevaluatedItems" in the
@@ -1042,8 +1057,8 @@ The value of "properties" MUST be an object.
 Each value of this object MUST be a valid JSON Schema.
 
 Validation succeeds if, for each name that appears in both
-the instance and as a name within this keyword's value, the child
-instance for that name successfully validates against the
+the input and as a name within this keyword's value,
+the contents successfully validate against the
 corresponding schema.
 
 The annotation result of this keyword is the set of instance
@@ -1061,9 +1076,9 @@ of this object SHOULD be a valid regular expression, according to the
 ECMA-262 regular expression dialect. Each property value of this object
 MUST be a valid JSON Schema.
 
-Validation succeeds if, for each instance name that matches any
+Validation succeeds if, for each input name that matches any
 regular expressions that appear as a property name in this keyword's value,
-the child instance for that name successfully validates against each
+the contents successfully validate against each
 schema that corresponds to a matching regular expression.
 Recall: Regular expressions are not explicitly anchored.
 
@@ -1083,13 +1098,13 @@ The behavior of this keyword depends on the presence and
 annotation results of "properties" and "patternProperties"
 within the same schema object.
 Validation with "additionalProperties" applies only to the child
-values of instance names that do not appear in the annotation
+values of input names that do not appear in the annotation
 results of either "properties" or "patternProperties".
 
-For all such properties, validation succeeds if the child instance
-validates against the "additionalProperties" schema.
+For all such properties, validation succeeds if the contents
+validate against the "additionalProperties" schema.
 
-The annotation result of this keyword is the set of instance
+The annotation result of this keyword is the set of input
 property names validated by this keyword's subschema.
 This annotation affects the behavior of "unevaluatedProperties"
 in the Unevaluated vocabulary.
@@ -1100,15 +1115,15 @@ an empty schema.
 Implementations MAY choose to implement or optimize this keyword
 in another way that produces the same effect, such as by directly
 checking the names in "properties" and the patterns in
-"patternProperties" against the instance property set.
+"patternProperties" against the input property set.
 Implementations that do not support annotation collection MUST do so.[^13]
 
 ### "propertyNames"
 
 The value of "propertyNames" MUST be a valid JSON Schema.
 
-If the instance is an object, this keyword validates if every property name in
-the instance validates against the provided schema.
+If the input is an object, this keyword validates if every property name in
+the input validates against the provided schema.
 Note the property name that the schema is testing will always be a string.
 
 Omitting this keyword has the same behavior as an empty schema.
@@ -1120,7 +1135,7 @@ subschemas to array items or object properties that have not been
 successfully evaluated against any dynamic-scope subschema of any
 adjacent keywords.
 
-These instance items or properties may have been unsuccessfully evaluated
+These input items or properties may have been unsuccessfully evaluated
 against one or more adjacent keyword subschemas, such as when an assertion
 in a branch of an "anyOf" fails.  Such failed evaluations are not considered
 to contribute to whether or not the item or property has been evaluated.
@@ -1129,7 +1144,7 @@ Only successful evaluations are considered.
 If an item in an array or an object property is "successfully evaluated", it
 is logically considered to be valid in terms of the representation of the
 object or array that's expected. For example if a subschema represents a car,
-which requires between 2-4 wheels, and the value of "wheels" is 6, the instance
+which requires between 2-4 wheels, and the value of "wheels" is 6, the input
 object is not "evaluated" to be a car, and the "wheels" property is considered
 "unevaluated (successfully as a known thing)", and does not retain any annotations.
 
@@ -1138,7 +1153,7 @@ and that the dynamic-scope subschemas include reference targets as well as
 lexical subschemas.
 
 The behavior of these keywords depend on the annotation results of
-adjacent keywords that apply to the instance location being validated.
+adjacent keywords that apply to the input location being validated.
 
 Meta-schemas that do not use "$vocabulary" SHOULD be considered to
 require this vocabulary as if its URI were present with a value of true.
@@ -1169,7 +1184,7 @@ vocabulary are notable exceptions:
 The value of "unevaluatedItems" MUST be a valid JSON Schema.
 
 The behavior of this keyword depends on the annotation results of
-adjacent keywords that apply to the instance location being validated.
+adjacent keywords that apply to the input location being validated.
 Specifically, the annotations from "prefixItems", "items", and "contains",
 which can come from those keywords when they are adjacent to the
 "unevaluatedItems" keyword. Those three annotations, as well as
@@ -1192,7 +1207,7 @@ Authors of extension keywords MUST NOT define an in-place applicator
 that would need to be evaluated after this keyword.
 
 If the "unevaluatedItems" subschema is applied to any
-positions within the instance array, it produces an
+positions within the input array, it produces an
 annotation result of boolean true, analogous to the
 behavior of "items".
 This annotation affects the behavior of "unevaluatedItems" in parent schemas.
@@ -1205,7 +1220,7 @@ an empty schema.
 The value of "unevaluatedProperties" MUST be a valid JSON Schema.
 
 The behavior of this keyword depends on the annotation results of
-adjacent keywords that apply to the instance location being validated.
+adjacent keywords that apply to the input location being validated.
 Specifically, the annotations from "properties", "patternProperties",
 and "additionalProperties", which can come from those keywords when
 they are adjacent to the "unevaluatedProperties" keyword.  Those
@@ -1216,13 +1231,13 @@ This includes but is not limited to the in-place applicators
 defined in this document.
 
 Validation with "unevaluatedProperties" applies only to the child
-values of instance names that do not appear in the "properties",
+values of input names that do not appear in the "properties",
 "patternProperties", "additionalProperties", or
 "unevaluatedProperties" annotation results that apply to the
 instance location being validated.
 
-For all such properties, validation succeeds if the child instance
-validates against the "unevaluatedProperties" schema.
+For all such properties, validation succeeds if the contents
+validate against the "unevaluatedProperties" schema.
 
 This means that "properties", "patternProperties", "additionalProperties",
 and all in-place applicators MUST be evaluated before this keyword can
@@ -1239,7 +1254,7 @@ an empty schema.
 # Keywords for Structural Validation
 
 Validation keywords in a schema impose requirements for successful validation of an
-instance.  These keywords are all assertions without any annotation behavior.
+input.  These keywords are all assertions without any annotation behavior.
 
 Meta-schemas that do not use "$vocabulary" SHOULD be considered to
 require this vocabulary as if its URI were present with a value of true.
@@ -1263,10 +1278,10 @@ String values MUST be one of the six primitive types
 ("null", "boolean", "object", "array", "number", or "string"),
 or "integer" which matches any number with a zero fractional part.
 
-If the value of "type" is a string, then an instance validates successfully if
+If the value of "type" is a string, then an input validates successfully if
 its type matches the type represented by the value of the string.
 
-If the value of "type" is an array, then an instance validates successfully if
+If the value of "type" is an array, then an input validates successfully if
 its type matches any of the types indicated by the strings in the array.
 
 ### "enum" {#enum}
@@ -1274,7 +1289,7 @@ its type matches any of the types indicated by the strings in the array.
 The value of this keyword MUST be an array. This array SHOULD have at
 least one element. Elements in the array SHOULD be unique.
 
-An instance validates successfully against this keyword if its value is
+An input validates successfully against this keyword if its value is
 equal to one of the elements in this keyword's array value.
 
 Elements in the array might be of any type, including null.
@@ -1286,48 +1301,48 @@ The value of this keyword MAY be of any type, including null.
 Use of this keyword is functionally equivalent to an
 {{enum}} with a single value.
 
-An instance validates successfully against this keyword if its value is
+An input validates successfully against this keyword if its value is
 equal to the value of the keyword.
 
-## Validation Keywords for Numeric Instances (number and integer) {#numeric}
+## Validation Keywords for Numeric Inputs (number and integer) {#numeric}
 
 ### "multipleOf"
 
 The value of "multipleOf" MUST be a number, strictly greater than 0.
 
-A numeric instance is valid only if division by this keyword's value results in
+A numeric input value is valid only if division by this keyword's value results in
 an integer.
 
 ### "maximum"
 
 The value of "maximum" MUST be a number, representing an inclusive upper limit
-for a numeric instance.
+for a numeric input value.
 
-If the instance is a number, then this keyword validates only if the instance is
+If the input value is a number, then this keyword validates only if the input value is
 less than or exactly equal to "maximum".
 
 ### "exclusiveMaximum"
 
 The value of "exclusiveMaximum" MUST be a number, representing an exclusive upper
-limit for a numeric instance.
+limit for a numeric input value.
 
-If the instance is a number, then the instance is valid only if it has a value
+If the input value is a number, then it is valid only if it has a value
 strictly less than (not equal to) "exclusiveMaximum".
 
 ### "minimum"
 
 The value of "minimum" MUST be a number, representing an inclusive lower limit
-for a numeric instance.
+for a numeric input value.
 
-If the instance is a number, then this keyword validates only if the instance is
+If the input value is a number, then it is valid only if it has a value that is
 greater than or exactly equal to "minimum".
 
 ### "exclusiveMinimum"
 
 The value of "exclusiveMinimum" MUST be a number, representing an exclusive lower
-limit for a numeric instance.
+limit for a numeric input value.
 
-If the instance is a number, then the instance is valid only if it has a value
+If the input value is a number, then it is valid only if it has a value
 strictly greater than (not equal to) "exclusiveMinimum".
 
 ## Validation Keywords for Strings {#string}
@@ -1336,20 +1351,20 @@ strictly greater than (not equal to) "exclusiveMinimum".
 
 The value of this keyword MUST be a non-negative integer.
 
-A string instance is valid against this keyword if its
+A string input value is valid against this keyword if its
 length is less than, or equal to, the value of this keyword.
 
-The length of a string instance is defined as the number of its
+The length of a string input value is defined as the number of its
 characters as defined by {{RFC8259}}.
 
 ### "minLength"
 
 The value of this keyword MUST be a non-negative integer.
 
-A string instance is valid against this keyword if its
+A string input value is valid against this keyword if its
 length is greater than, or equal to, the value of this keyword.
 
-The length of a string instance is defined as the number of its
+The length of a string input value is defined as the number of its
 characters as defined by {{RFC8259}}.
 
 Omitting this keyword has the same behavior as a value of 0.
@@ -1360,8 +1375,8 @@ The value of this keyword MUST be a string. This string SHOULD be a
 valid regular expression, according to the ECMA-262 regular expression
 dialect.
 
-A string instance is considered valid if the regular
-expression matches the instance successfully. Recall: regular
+A string input value is considered valid if the regular
+expression matches the input value successfully. Recall: regular
 expressions are not implicitly anchored.
 
 ## Validation Keywords for Arrays
@@ -1370,14 +1385,14 @@ expressions are not implicitly anchored.
 
 The value of this keyword MUST be a non-negative integer.
 
-An array instance is valid against "maxItems" if its size is
+An array input value is valid against "maxItems" if its size is
 less than, or equal to, the value of this keyword.
 
 ### "minItems"
 
 The value of this keyword MUST be a non-negative integer.
 
-An array instance is valid against "minItems" if its size is
+An array input value is valid against "minItems" if its size is
 greater than, or equal to, the value of this keyword.
 
 Omitting this keyword has the same behavior as a value of 0.
@@ -1386,8 +1401,8 @@ Omitting this keyword has the same behavior as a value of 0.
 
 The value of this keyword MUST be a boolean.
 
-If this keyword has boolean value false, the instance validates
-successfully. If it has boolean value true, the instance validates
+If this keyword has boolean value false, the input array validates
+successfully. If it has boolean value true, the input array validates
 successfully if all of its elements are unique.
 
 Omitting this keyword has the same behavior as a value of false.
@@ -1427,7 +1442,7 @@ annotation causes "contains" to assume a value of 1.
 
 The value of this keyword MUST be a non-negative integer.
 
-An object instance is valid against "maxProperties" if its
+An object is valid against "maxProperties" if its
 number of properties is less than, or equal to, the value of this
 keyword.
 
@@ -1435,7 +1450,7 @@ keyword.
 
 The value of this keyword MUST be a non-negative integer.
 
-An object instance is valid against "minProperties" if its
+An object is valid against "minProperties" if its
 number of properties is greater than, or equal to, the value of this
 keyword.
 
@@ -1446,8 +1461,8 @@ Omitting this keyword has the same behavior as a value of 0.
 The value of this keyword MUST be an array.
 Elements of this array, if any, MUST be strings, and MUST be unique.
 
-An object instance is valid against this keyword if every item in the array is
-the name of a property in the instance.
+An object is valid against this keyword if every item in the array is
+the name of a property in the object.
 
 Omitting this keyword has the same behavior as an empty array.
 
@@ -1462,9 +1477,9 @@ other property is present.  Their requirement is dependent on the
 presence of the other property.
 
 Validation succeeds if, for each name that appears in both
-the instance and as a name within this keyword's value, every
+the input object and as a name within this keyword's value, every
 item in the corresponding array is also the name of a property
-in the instance.
+in the input object.
 
 Omitting this keyword has the same behavior as an empty object.
 
@@ -1479,11 +1494,11 @@ accurately described by authoritative resources, be they RFCs or other external
 specifications.
 
 The value of this keyword is called a format attribute. It MUST be a string. A
-format attribute can generally only validate a given set of instance types. If
-the type of the instance to validate is not in this set, validation for this
-format attribute and instance SHOULD succeed.  All format attributes defined
+format attribute can generally only validate a given set of input types. If
+the type of the input is not in this set, validation for this
+format attribute and input SHOULD succeed.  All format attributes defined
 in this section apply to strings, but a format attribute can be specified
-to apply to any instance type in [instance data model](#instance).[^14]
+to apply to any input type in the [instance data model](#instance).[^14]
 
 The current URI for this vocabulary, known as the Format-Annotation vocabulary, is:
 
@@ -1550,7 +1565,7 @@ An implementation that supports the Format-Assertion vocabulary:
 * MUST evaluate "format" as an assertion;
 * MUST implement syntactic validation for all format attributes defined
   in this specification, and for any additional format attributes that
-  it recognizes, such that there exist possible instance values
+  it recognizes, such that there exist possible input values
   of the correct type that will fail validation.
 
 The requirement for minimal validation of format attributes is intentionally
@@ -1588,7 +1603,7 @@ additional format attributes if interoperability is desired.
 
 ### Dates, Times, and Duration
 
-These attributes apply to string instances.
+These attributes apply to string inputs.
 
 Date and time format names are derived from
 {{!RFC3339, Section 5.6}}.
@@ -1600,25 +1615,25 @@ the following attributes:
 
 #### "date-time"
 
-A string instance is valid against this attribute if it is
+A string input is valid against this attribute if it is
 a valid representation according to the "date-time' ABNF rule
 (referenced above).
 
 #### "date"
 
-A string instance is valid against this attribute if it is
+A string input is valid against this attribute if it is
 a valid representation according to the "full-date" ABNF rule
 (referenced above).
 
 #### "time"
 
-A string instance is valid against this attribute if it is
+A string input is valid against this attribute if it is
 a valid representation according to the "full-time" ABNF rule
 (referenced above).
 
 #### "duration"
 
-A string instance is valid against this attribute if it is
+A string input is valid against this attribute if it is
 a valid representation according to the "duration" ABNF rule
 (referenced above).
 
@@ -1634,9 +1649,9 @@ according to the rules of that format.[^18]
 
 ### Email Addresses
 
-These attributes apply to string instances.
+These attributes apply to string inputs.
 
-A string instance is valid against these attributes if it is a valid
+A string input is valid against these attributes if it is a valid
 Internet email address as follows:
 
 #### "email"
@@ -1654,9 +1669,9 @@ valid against the "idn-email" attribute.
 
 ### Hostnames
 
-These attributes apply to string instances.
+These attributes apply to string inputs.
 
-A string instance is valid against these attributes if it is a valid
+A string input is valid against these attributes if it is a valid
 representation for an Internet hostname as follows:
 
 #### "hostname"
@@ -1676,9 +1691,9 @@ valid against the "idn-hostname" attribute.
 
 ### IP Addresses
 
-These attributes apply to string instances.
+These attributes apply to string inputs.
 
-A string instance is valid against these attributes if it is a valid
+A string input is valid against these attributes if it is a valid
 representation of an IP address as follows:
 
 #### "ipv4"
@@ -1694,33 +1709,33 @@ An IPv6 address as defined in
 
 ### Resource Identifiers
 
-These attributes apply to string instances.
+These attributes apply to string inputs.
 
 #### "uri"
 
-A string instance is valid against this attribute if it is
+A string input is valid against this attribute if it is
 a valid URI, according to {{!RFC3986s, Section 3}}.
 
 #### "uri-reference"
 
-A string instance is valid against this attribute if it is a valid URI
+A string input is valid against this attribute if it is a valid URI
 Reference (either a URI or a relative-reference),
 according to {{!RFC3986, Section 4}}.
 
 #### "iri"
 
-A string instance is valid against this attribute if it is
+A string input is valid against this attribute if it is
 a valid IRI, according to {{!RFC3987, Section 2.2}}.
 
 #### "iri-reference"
 
-A string instance is valid against this attribute if it is a valid IRI
+A string input is valid against this attribute if it is a valid IRI
 Reference (either an IRI or a relative-reference),
 according to {{!RFC3987, Section 2.2}}.
 
 #### "uuid"
 
-A string instance is valid against this attribute if it is a valid
+A string input is valid against this attribute if it is a valid
 string representation of a UUID, according to {{!RFC4122}}.
 
 Note that all valid URIs are valid IRIs, and all valid URI References are
@@ -1735,9 +1750,9 @@ URN namespace.
 
 #### "uri-template"
 
-This attribute applies to string instances.
+This attribute applies to string inputs.
 
-A string instance is valid against this attribute if it is a valid URI Template
+A string input is valid against this attribute if it is a valid URI Template
 (of any level), according to {{!RFC6570}}.
 
 Note that URI Templates may be used for IRIs; there is no separate
@@ -1745,27 +1760,27 @@ IRI Template specification.
 
 ### JSON Pointers
 
-These attributes apply to string instances.
+These attributes apply to string inputs.
 
 To allow for both regular and relative JSON Pointers, use "anyOf" or
 "oneOf" to indicate support for either format.
 
 #### "json-pointer"
 
-A string instance is valid against this attribute if it
+A string input is valid against this attribute if it
 is a valid JSON string representation of a JSON Pointer,
 according to {{!RFC6901, Section 5}}.
 
 #### "relative-json-pointer"
 
-A string instance is valid against this attribute if it is a valid
+A string input is valid against this attribute if it is a valid
 {{!I-D.hha-relative-json-pointer}}.
 
 ### Expressions
 
 #### "regex"
 
-This attribute applies to string instances.
+This attribute applies to string inputs.
 
 A regular expression, which SHOULD be valid according to the
 {{ECMA262}} regular expression dialect.
@@ -1813,18 +1828,18 @@ Implementations MAY offer the ability to decode, parse, and/or validate
 the string contents automatically.  However, it MUST NOT perform these
 operations by default, and MUST provide the validation result of each
 string-encoded document separately from the enclosing document.  This
-process SHOULD be equivalent to fully evaluating the instance against
+process SHOULD be equivalent to fully evaluating the input against
 the original schema, followed by using the annotations to decode, parse,
 and/or validate each string-encoded document.[^19]
 
 See also the [Security Considerations](#security)
 sections for possible vulnerabilities introduced by automatically
-processing the instance string according to these keywords.
+processing inputs according to these keywords.
 
 
 ## "contentEncoding"
 
-If the instance value is a string, this property defines that the string
+If the input value is a string, this property defines that the string
 SHOULD be interpreted as encoded binary data and decoded using the encoding
 named by this property.
 
@@ -1852,7 +1867,7 @@ The value of this property MUST be a string.
 
 ## "contentMediaType"
 
-If the instance is a string, this property indicates the media type
+If the input value is a string, this property indicates the media type
 of the contents of the string.  If "contentEncoding" is present,
 this property describes the decoded string.
 
@@ -1861,7 +1876,7 @@ as defined by {{!RFC2046}}.
 
 ## "contentSchema"
 
-If the instance is a string, and if "contentMediaType" is present, this
+If the input value is a string, and if "contentMediaType" is present, this
 property contains a schema which describes the structure of the string.
 
 This keyword MAY be used with any media type that can be mapped into
@@ -2358,10 +2373,10 @@ MAY be validated by applying the appropriate meta-schema.
 
 ### Guarding Against Infinite Recursion
 
-A schema MUST NOT be run into an infinite loop against an instance. For
+A schema MUST NOT be run into an infinite loop evaluating input. For
 example, if two schemas "#alice" and "#bob" both have an "allOf" property
 that refers to the other, a naive implementation might get stuck in an infinite
-recursive loop trying to validate the instance.  Schemas SHOULD NOT make
+recursive loop trying to validate the input.  Schemas SHOULD NOT make
 use of infinite recursive nesting like this; the behavior is undefined.
 
 ### References to Possible Non-Schemas" {#non-schemas}
@@ -2445,7 +2460,7 @@ JSON Schema keywords fall into several general behavior categories.
 Assertions validate that an instance satisfies constraints, producing
 a boolean result.  Annotations attach information that applications
 may use in any way they see fit.
-Applicators apply subschemas to parts of the instance and combine
+Applicators apply subschemas to parts of input and combine
 their results.
 
 Extension keywords SHOULD stay within these categories, keeping in mind
@@ -2454,11 +2469,11 @@ is usually better delegated to applications on the basis of annotation
 data than implemented directly as schema keywords.  However, extension
 keywords MAY define other behaviors for specialized purposes.
 
-Evaluating an instance against a schema involves processing all of the
-keywords in the schema against the appropriate locations within the instance.
+Evaluating an input against a schema involves processing all of the
+keywords in the schema against the appropriate locations within the input.
 Typically, applicator keywords are processed until a schema object with no
 applicators (and therefore no subschemas) is reached.  The appropriate
-location in the instance is evaluated against the assertion and
+location in the input is evaluated against the assertion and
 annotation keywords in the schema object.
 The interactions of those keyword results to produce the schema object
 results are governed by {{annot-assert}}, while the
@@ -2498,7 +2513,7 @@ appear in a schema resource's root schema.
 
 Other keywords may take into account the dynamic scope that
 exists during the evaluation of a schema, typically together
-with an instance document.
+with an input document.
 The outermost dynamic scope is the schema object at
 which processing begins, even if it is not a schema resource root.
 The path from this root schema to any particular keyword (that
@@ -2574,7 +2589,7 @@ resolved in [schema references](#refs), or both.
 The Core vocabulary defined in this document defines several
 identifying keywords, most notably "$id".
 
-Canonical schema URIs MUST NOT change while processing an instance, but
+Canonical schema URIs MUST NOT change while processing an input, but
 keywords that affect URI-reference resolution MAY have behavior that
 is only fully determined at runtime.
 
@@ -2587,9 +2602,9 @@ of "$ref" undisturbed.
 ## Applicators
 
 Applicators allow for building more complex schemas than can be accomplished
-with a single schema object.  Evaluation of an instance against a
+with a single schema object.  Evaluation of an input against a
 [schema document](#schema-document) begins by applying
-the [root schema](#root) to the complete instance
+the [root schema](#root) to the complete input
 document.  From there, keywords known as applicators are used to determine
 which additional schemas are applied.  Such schemas may be applied in-place
 to the current location, or to a child location.
@@ -2612,7 +2627,8 @@ are preserved in accordance with {{collect}}
 so that applications can decide how to interpret multiple values.
 Applicator keywords do not play a direct role in this preservation.
 
-preserved along with the instance location and the location of
+Annotation results
+are preserved along with the instance location and the location of
 the schema keyword, so that applications can decide how to
 interpret multiple values.
 
@@ -2628,14 +2644,14 @@ While root schemas and subschemas are static concepts based on a
 schema's position within a schema document, referenced and referencing
 schemas are dynamic.  Different pairs of schemas may find themselves
 in various referenced and referencing arrangements during the evaluation
-of an instance against a schema.
+of input against a schema.
 
 For some by-reference applicators, such as
 ["$ref"](#refs), the referenced schema can be determined
 by static analysis of the schema document's lexical scope.  Others,
 such as "$dynamicRef" (with "$dynamicAnchor"), may make use of dynamic
 scoping, and therefore only be resolvable in the process of evaluating
-the schema with an instance.
+an input with the schema.
 
 ## Assertions
 
@@ -2644,27 +2660,27 @@ either passes or fails the assertions.  This approach can be used to validate
 conformance with the constraints, or document what is needed to satisfy them.
 
 JSON Schema implementations produce a single boolean result when evaluating
-an instance against schema assertions.
+an input against schema assertions.
 
-An instance can only fail an assertion that is present in the schema.
+An input can only fail an assertion that is present in the schema.
 
-### Assertions and Instance Primitive Types
+### Assertions and Input Primitive Types
 
 Most assertions only constrain values within a certain
-primitive type.  When the type of the instance is not of the type
-targeted by the keyword, the instance is considered to conform
+primitive type.  When the type of the input is not of the type
+targeted by the keyword, the input is considered to conform
 to the assertion.
 
 For example, the "maxLength" keyword from the companion
 validation vocabulary ({{?I-D.bhutton-json-schema-validation}}):
 will only restrict certain strings
-(that are too long) from being valid.  If the instance is a number,
+(that are too long) from being valid.  If the input is a number,
 boolean, null, array, or object, then it is valid against this assertion.
 
-This behavior allows keywords to be used more easily with instances
+This behavior allows keywords to be used more easily with inputs
 that can be of multiple primitive types.  The companion validation
 vocabulary also includes a "type" keyword which can independently
-restrict the instance to one or more primitive types.  This allows
+restrict the input to one or more primitive types.  This allows
 for a concise expression of use cases such as a function that might
 return either a string of a certain length or a null value:
 
@@ -2675,11 +2691,11 @@ return either a string of a certain length or a null value:
 }
 ~~~
 
-If "maxLength" also restricted the instance type to be a string,
+If "maxLength" also restricted the input type to be a string,
 then this would be substantially more cumbersome to express because
 the example as written would not actually allow null values.
 Each keyword is evaluated separately unless explicitly specified
-otherwise, so if "maxLength" restricted the instance to strings,
+otherwise, so if "maxLength" restricted the input to strings,
 then including "null" in "type" would not have any useful effect.
 
 ## Annotations
@@ -2833,10 +2849,10 @@ collected from other schema locations.  Given this schema:
 }
 ~~~
 
-Against the instance `"This is a string"`, the
+Against the input `"This is a string"`, the
 title annotation "Integer Value" is discarded because the type assertion
 in that schema object fails.  The title annotation "String Value"
-is kept, as the instance passes the string type assertions.
+is kept, as the input passes the string type assertions.
 
 ## Reserved Locations
 
@@ -2852,14 +2868,14 @@ While these keywords do not directly affect results, as explained in
 extension keywords that reserve locations for re-usable schemas may have
 undesirable interactions with references in certain circumstances.
 
-## Loading Instance Data
+## Loading Input Data
 
 While none of the vocabularies defined as part of this or the associated documents
-define a keyword which may target and/or load instance data, it is possible that
+define a keyword which may target and/or load input data, it is possible that
 other vocabularies may wish to do so.
 
 Keywords MAY be defined to use JSON Pointers or Relative JSON Pointers to examine
-parts of an instance outside the current evaluation location.
+parts of an input outside the current evaluation location.
 
 Keywords that allow adjusting the location using a Relative JSON Pointer SHOULD
 default to using the current location if a default is desireable.
@@ -2873,8 +2889,8 @@ properly interpret validation results.
 
 ## Format
 
-JSON Schema output is defined using the JSON Schema data instance model as described
-in section 4.2.1.  Implementations MAY deviate from this as supported by their
+JSON Schema output is defined using the JSON Schema data model.
+Implementations MAY deviate from this as supported by their
 specific languages and platforms, however it is RECOMMENDED that the output be
 convertible to the JSON format defined herein via serialization or other means.
 
@@ -2899,7 +2915,7 @@ Implementations SHOULD specify in their documentation which formats they support
 ## Minimum Information
 
 Beyond the simplistic "flag" output, additional information is useful to aid in
-debugging a schema or instance.  Each sub-result SHOULD contain the information
+debugging a schema or input.  Each sub-result SHOULD contain the information
 contained within this section at a minimum.
 
 A single object that contains all of these components is considered an
@@ -2942,7 +2958,7 @@ The JSON key for this information is "absoluteKeywordLocation".
 
 ### Instance Location
 
-The location of the JSON value within the instance being validated.  The
+The location of the JSON value within the instance.  The
 value MUST be expressed as a JSON Pointer.
 
 The JSON key for this information is "instanceLocation".
@@ -2982,7 +2998,7 @@ additional information about the result is required, the output MUST also contai
 * "annotations" - the collection of errors or annotations produced by a
   successful validation
 
-For these examples, the following schema and instance will be used.
+For these examples, the following schema and input will be used.
 
 ~~~ json
 {
@@ -3018,7 +3034,7 @@ For these examples, the following schema and instance will be used.
 ]
 ~~~
 
-This instance will fail validation and produce errors, but it's trivial to deduce
+This input will fail validation and produce errors, but it's trivial to deduce
 examples for passing schemas that produce annotations.
 
 Specifically, the errors it will produce are:
@@ -3183,7 +3199,7 @@ schema:
 }
 ~~~
 
-instance:
+input:
 
 ~~~ json
 {
@@ -3236,10 +3252,10 @@ by implementations.  Its URI is:
 
 # Extensibility
 
-## Non-JSON Instances
+## Non-JSON Inputs
 
 It is possible to use JSON Schema with a superset of the JSON Schema data model,
-where an instance may be outside any of the six JSON data types.
+where an input may be outside any of the six JSON data types.
 
 In this case, annotations still apply; but most validation keywords will not be useful,
 as they will always pass or always fail.
@@ -3373,11 +3389,11 @@ Regular expressions can often also be crafted to be extremely expensive to compu
 (with so-called "catastrophic backtracking"), resulting in a denial-of-service
 attack.
 
-Implementations that support validating or otherwise evaluating instance
+Implementations that support validating or otherwise evaluating input
 string data based on "contentEncoding" and/or "contentMediaType" are at
 risk of evaluating data in an unsafe way based on misleading information.
 Applications can mitigate this risk by only performing such processing
-when a relationship between the schema and instance is established
+when a relationship between the schema and input is established
 (e.g., they share the same authority).
 
 Processing a media type or encoding is subject to the security considerations
@@ -3406,7 +3422,7 @@ part.
 ## Regular Expressions {#regex-interop}
 
 Keywords MAY use regular expressions to express constraints, or constrain
-the instance value to be a regular expression.
+the input value to be a regular expression.
 These regular expressions SHOULD be valid according to the regular expression
 dialect described in {{ECMA262}}, Section 21.2.1.
 
@@ -3591,7 +3607,7 @@ recursive tree structure, where each node in the tree
 can have a "data" field of any type.  The first schema
 allows and ignores other instance properties.  The second is
 more strict and only allows the "data" and "children" properties.
-An example instance with "data" misspelled as "daat" is also shown.
+An example input with "data" misspelled as "daat" is also shown.
 
 tree schema, extensible:
 
@@ -3627,7 +3643,7 @@ strict-tree schema, guards against misspelled properties:
 }
 ~~~
 
-instance with misspelled field:
+input with misspelled field:
 
 ~~~ json
 {
@@ -3645,7 +3661,7 @@ present in each, resulting in the following full schema URIs:
 In addition, JSON Schema implementations keep track of the fact
 that these fragments were created with "$dynamicAnchor".
 
-If we apply the "strict-tree" schema to the instance, we will follow
+If we apply the "strict-tree" schema to the input, we will follow
 the "$ref" to the "tree" schema, examine its "children" subschema,
 and find the "$dynamicRef": to "#node" (note the "#" for URI fragment syntax)
 in its "items" subschema.  That reference resolves to
@@ -3677,7 +3693,7 @@ defined by "$dynamicAnchor".  Therefore instead of resolving the
 
 This way, the recursion in the "tree" schema recurses to the root
 of "strict-tree", instead of only applying "strict-tree" to the
-instance root, but applying "tree" to instance children.
+input root, but applying "tree" to input children.
 
 This example shows both "$dynamicAnchor"s in the same place
 in each schema, specifically the resource root schema.
@@ -3831,7 +3847,7 @@ respectively.
 While the general-use meta-schema can validate the syntax of "minDate",
 it is the vocabulary that defines the logic behind the semantic meaning
 of "minDate".  Without an understanding of the semantics (in this example,
-that the instance value must be a date equal to or after the date
+that the input value must be a date equal to or after the date
 provided as the keyword's value in the schema), an implementation can
 only validate the syntactic usage.  In this case, that means validating
 that it is a date-formatted string (using "pattern" to ensure that it is
@@ -4027,7 +4043,7 @@ Compared to the "2020-12" version of JSON Schema, this draft makes the following
        which are the amalgamation of various standards and numerous adjustments
        over time, with obscure and/or obsolete rules that may or may not be
        restricted by other applications making use of the value, a minimal validation
-       is sufficient.  For example, an instance string that does not contain
+       is sufficient.  For example, an input string that does not contain
        an "@" is clearly not a valid email address, and an "email" or "hostname"
        containing characters outside of 7-bit ASCII is likewise clearly invalid.
 
