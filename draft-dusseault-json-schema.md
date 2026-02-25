@@ -2,15 +2,14 @@
 title: JSON Schema
 docname: draft-dusseault-json-schema-latest
 category: info
-ipr: none
+submissiontype: IETF  # also: "independent", "editorial", "IAB", or "IRTF"
 area: ART
-workgroup: JSON
+consensus: true
 keyword:
   - Internet-Draft
   - JSON
-stand_alone: yes
 pi: [toc, sortrefs, symrefs]
-
+v: 3
 
 author:
  -
@@ -34,8 +33,44 @@ normative:
     target: http://www.ecma-international.org/publications/files/ecma-st/ECMA-262.pdf
     seriesinfo:
       ECMA: Standard ECMA-262
-  LDP: "W3C.REC-ldp-20150226"
-  XMLNS: "W3C.xml-names"
+  LDP:
+    author:
+      - ins: S. Speicher
+        name: Steve Speicher
+        org: IBM Corporation
+      - ins: J. Arwe
+        name: John Arwe
+        org: IBM Corporation
+      - ins: A. Malhotra
+        name: Ashok Malhotra
+        org: Oracle Corporation
+    title: Linked Data Platform 1.0
+    date: 2015-02-26
+    target: http://www.w3.org/TR/2015/REC-ldp-20150226/
+    seriesinfo:
+      W3C Recommendation: REC-ldp-20150226
+  XMLNS:
+    author:
+      - ins: T. Bray
+        name: Tim Bray
+        org: Textuality
+      - ins: D. Hollander
+        name: Dave Hollander
+        org: Contivo, Inc.
+      - ins: A. Layman
+        name: Andrew Layman
+        org: Microsoft
+      - ins: R. Tobin
+        name: Richard Tobin
+        org: University of Edinburgh
+      - ins: H. Thompson
+        name: Henry S. Thompson
+        org: University of Edinburgh and W3C
+    title: "Namespaces in XML 1.0 (Third Edition)"
+    date: 2009-12-08
+    target: http://www.w3.org/TR/2009/REC-xml-names-20091208/
+    seriesinfo:
+      W3C Recommendation: REC-xml-names-20091208
 
 --- abstract
 
@@ -1714,7 +1749,7 @@ These attributes apply to string inputs.
 #### "uri"
 
 A string input is valid against this attribute if it is
-a valid URI, according to {{!RFC3986s, Section 3}}.
+a valid URI, according to {{!RFC3986, Section 3}}.
 
 #### "uri-reference"
 
