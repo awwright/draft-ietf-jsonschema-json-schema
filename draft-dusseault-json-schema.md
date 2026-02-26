@@ -15,6 +15,7 @@ author:
  -
     name: Lisa Dusseault
     email: lisa@rtfm.com
+    organization: Data Transfer Initiative
  -
     ins: A. Wright
     name: Austin Wright
@@ -100,6 +101,10 @@ specifying the dialect being used,
 specifying a dialect's vocabulary requirements,
 and defining the expected output.
 
+The status of this document is literally a draft, and it is not ready for implementors
+to adopt in place of widely implemented versions of JSON Schema.  It is a proposed
+starting point for a WG and a wide consensus process.
+
 ## Notational Conventions
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD",
@@ -120,7 +125,7 @@ a resource that can be validated against a JSON Schema.
 
 The result of validating a JSON document against a JSON Schema can be
 framed as rules that decide if an *input* is in the *valid set* according to
-that schema. An input in the valid set is considered an *instance* of the schema.
+that schema, . An input in the valid set is considered an *instance* of the schema.
 
 JSON Schema uses *keywords* to assert constraints on JSON documents or provide
 annotations with additional information.  Additional keywords combine other
@@ -3943,15 +3948,15 @@ as the reference, which must be recognizable as a reference.
 
 # Acknowledgments
 
-Thanks to
+This draft is based on great amounts of superb work by creators
+and contributors to JSON Schema.  The authors of the 2020-12 spec
+include Ben Hutton and Greg Dennis.  Thanks also to Jason Desrosiers.
+
+Past contributors include, with thanks:
 Gary Court,
 Francis Galiegue,
 Kris Zyp,
-and Geraint Luff
-for their work on the initial drafts of JSON Schema.
-
-Thanks to
-Jason Desrosiers,
+Geraint Luff
 Daniel Perrett,
 Erik Wilde,
 Evgeny Poberezkin,
@@ -3962,8 +3967,7 @@ Dave Finlay,
 Denis Laxalde,
 Phil Sturgeon,
 Shawn Silverman,
-and Karen Etheridge
-for their submissions and patches to the document.
+and Karen Etheridge.
 
 # Change Log
 
@@ -3977,9 +3981,9 @@ Compared to the "2020-12" version of JSON Schema, this draft makes the following
 * Delevel headers for a more readable Table of Contents
 * Shift terminology to a terminology section
 * Reorder conceptually: intro, keywords, processing and output, extensibility.
+* Define input and instance as different things.
 
 
-* Initial draft.
 
 [^1]: Note that documents that embed schemas in another format will not
       have a root schema resource in this sense.  Exactly how such usages
